@@ -6,12 +6,13 @@ package org.luwrain.core;
 import java.util.*;
 import java.io.*;
 import java.net.*;
+import org.apache.logging.log4j.*;
 
 public class JniLoader
 {
-    static private final String
-	LOG_COMPONENT = Base.LOG_COMPONENT,
-	AUTOLOAD = "autoload.txt";
+    static private final Logger LOGGER = LogManager.getLogger();
+
+    static private final String AUTOLOAD = "autoload.txt";
 
     private final String
 	arch = System.getProperty("sun.arch.data.model"),
@@ -27,7 +28,7 @@ public class JniLoader
     {
 	if (classLoader == null)
 	{
-	    Log.error(LOG_COMPONENT, "unable to load JNI: classLoader is null");
+	    LOGGER.error("unable to load JNI: classLoader is null");
 	    return;
 	}
 	final String[] libs = getAutoloadList(classLoader);
@@ -35,7 +36,7 @@ public class JniLoader
 	    return;
 	for(String l: libs)
 	{
-	    Log.debug(LOG_COMPONENT, "loading library " + l);
+	    LOGGER.debug("loading library " + l);
 	    load(classLoader, l);
 	}
     }
@@ -46,7 +47,7 @@ public class JniLoader
 	final URL url = classLoader.getResource(name);
 	if (url == null)
 	{
-	    Log.debug(LOG_COMPONENT, "no resource " + name + ", skipping JNI autoloading");
+	    LOGGER.debug("no resource " + name + ", skipping JNI autoloading");
 	    return null;
 	}
 	try {
@@ -63,7 +64,7 @@ public class JniLoader
 	}
 	catch(IOException e)
 	{
-	    Log.error(LOG_COMPONENT, "JNI loading failed: unable to read the resource with name " + name + ": " + e.getClass().getName() + ": " + e.getMessage());
+	    LOGGER.error("JNI loading failed: unable to read the resource with name " + name + ": " + e.getClass().getName() + ": " + e.getMessage(), e);
 	    return null;
 	}
     }
@@ -76,7 +77,7 @@ public class JniLoader
 	final URL url = classLoader.getResource(resName);
 	if (url == null)
 	{
-	    Log.error(LOG_COMPONENT, "unable to load JNI library: no such resource: " + resName);
+	    LOGGER.error("unable to load JNI library: no such resource: " + resName);
 	    return false;
 	}
 	try {
@@ -90,14 +91,14 @@ public class JniLoader
 	    }
 	    catch(Throwable e)
 	    {
-		Log.error(LOG_COMPONENT, "unable to load JNI library " + name + ": " + e.getClass().getName() + ": " + e.getMessage());
+		LOGGER.error("unable to load JNI library " + name + ": " + e.getClass().getName() + ": " + e.getMessage());
 		return false;
 	    }
 	    return true;
 	}
 	catch(IOException e)
 	{
-	    Log.error(LOG_COMPONENT, "unable to load JNI library:" + e.getClass().getName() + ":" + e.getMessage());
+	    LOGGER.error("unable to load JNI library:" + e.getClass().getName() + ":" + e.getMessage(), e);
 	    return false;
 	}
     }
@@ -105,19 +106,19 @@ public class JniLoader
     public boolean loadByShortName(ClassLoader classLoader, String name)
     {
 	try {
-	    Log.debug(LOG_COMPONENT, "trying native library loading from the native lain file: " + name);
+	    LOGGER.debug("trying native library loading from the native lain file: " + name);
 	    System.loadLibrary(name);
 	    return true;
 	}
 	catch(Throwable e)
 	{
-	    Log.debug(LOG_COMPONENT, "not a problem, the library can't be loaded from the native file, will try from a resource: " + e.getClass().getName() + ": " + e.getMessage());
+	    LOGGER.debug("not a problem, the library can't be loaded from the native file, will try from a resource: " + e.getClass().getName() + ": " + e.getMessage());
 	}
 	if (os.toLowerCase().startsWith("linux"))
 	    return load(classLoader, "lib" + name + ".so");
-	    if (os.toLowerCase().startsWith("windows"))
-		return load(classLoader, name + ".dll");
-	    Log.warning(LOG_COMPONENT, "unknown OS name: " + os + ", loading JNI by the original name '" + name + "'" );
-	    return load(classLoader, name);
+	if (os.toLowerCase().startsWith("windows"))
+	    return load(classLoader, name + ".dll");
+	LOGGER.warn("unknown OS name: " + os + ", loading JNI by the original name '" + name + "'");
+	return load(classLoader, name);
     }
 }

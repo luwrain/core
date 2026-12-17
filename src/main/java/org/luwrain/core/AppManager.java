@@ -4,12 +4,14 @@
 package org.luwrain.core;
 
 import java.util.*;
+import org.apache.logging.log4j.*;
 
-import static org.luwrain.core.Base.*;
 import static org.luwrain.core.NullCheck.*;
 
 final class AppManager
 {
+    static private final Logger LOGGER = LogManager.getLogger();
+
     private LaunchedApp desktopApp = null;
     private final ArrayList<LaunchedApp> apps = new ArrayList<>();
     private int activeAppIndex = -1;
@@ -199,7 +201,7 @@ final class AppManager
     {
 	if (popups.isEmpty())
 	{
-	    warn("trying to remove the last popup without any opened popups at all");
+	    LOGGER.warn("trying to remove the last popup without any opened popups at all");
 	    return;
 	}
 	final OpenedPopup removedPopup = popups.get(popups.size() - 1);
@@ -212,7 +214,7 @@ final class AppManager
 		final int appIndex = findApp(removedPopup.app);
 		if (appIndex >= 0)
 		    apps.get(appIndex).closeLastPopup(); else
-		    warn("the popup being closed is associated with unknown application");
+		    LOGGER.warn("the popup being closed is associated with unknown application");
 	    }
 	} else
 	    shell.closeLastPopup();
@@ -268,7 +270,7 @@ final class AppManager
 		final int appIndex = findApp(popup.app);
 		if (appIndex < 0)
 		{
-		    warn("The top popup is associated with unknown app");
+		    LOGGER.warn("The top popup is associated with unknown app");
 		    return null;
 		}
 		launchedApp = apps.get(appIndex);
@@ -338,7 +340,7 @@ final class AppManager
      * reference designates a cell in the application layout, pointing either
      * to the natural area, either to the security wrapper or to the review
      * wrapper. Search is carried out over all applications (including the
-     * default application) and all environment popups. 
+     * default application) and all environment popups.
      *
      * @param area The area designating a cell in application layout by the natural area itself or by any of its wrappers
      * @return The area wrapping which corresponds to  the requested cell of the application layout
@@ -399,7 +401,7 @@ final class AppManager
 		final int index = findApp(app);
 		if (index < 0)
 		{
-		    error("popups contains a reference to the unregistered application " + app.getClass().getName());
+		    LOGGER.error("popups contains a reference to the unregistered application " + app.getClass().getName());
 		    continue;
 		}
 		area = apps.get(index).getNativeAreaOfPopup(p.index);
@@ -407,7 +409,7 @@ final class AppManager
 		area = shell.getNativeAreaOfPopup(p.index);
 	    if (area == null)
 	    {
-		error("unable to find a native area of the popup with index " + p.index + " of " + (app != null?" the application " + app.getClass().getName():" the environment"));
+		LOGGER.error("unable to find a native area of the popup with index " + p.index + " of " + (app != null?" the application " + app.getClass().getName():" the environment"));
 		continue;
 	    }
 	    if (area.getClass().equals(newCopyClass))

@@ -7,6 +7,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.nio.file.*;
+import org.apache.logging.log4j.*;
 
 import org.luwrain.core.events.*;
 import org.luwrain.core.queries.*;
@@ -17,6 +18,8 @@ import static java.util.Objects.*;
 
 abstract class EventDispatching extends Areas
 {
+    static private final Logger LOGGER = LogManager.getLogger();
+
     protected final GlobalKeys globalKeys;
     protected Listening listening = null;
     private AtomicBoolean idleEventCancelling = null;
@@ -78,8 +81,7 @@ return;
 	}
 	catch (Throwable e)
 	{
-	    Log.error(LOG_COMPONENT, "an exception of class " + e.getClass().getName() + " has been thrown while processing of event of class " + event.getClass().getName() + "::" + e.getMessage());
-	    e.printStackTrace();
+	    LOGGER.error("an exception of class " + e.getClass().getName() + " has been thrown while processing of event of class " + event.getClass().getName(), e);
 	    return;
 	}
     }

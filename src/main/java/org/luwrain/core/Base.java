@@ -4,19 +4,16 @@
 package org.luwrain.core;
 
 import java.util.*;
-import java.util.concurrent.*;//
 import java.io.*;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
 
 import static java.util.Objects.*;
 import static org.luwrain.core.NullCheck.*;
 
 abstract class Base implements EventConsumer
 {
-    static final Logger LOGGER =LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
 
     static final String
 	LOG_COMPONENT = "core",
@@ -100,7 +97,7 @@ abstract class Base implements EventConsumer
 	    }
 	    catch(Throwable e)
 	    {
-		error(e, "event processing failure");
+		LOGGER.error("event processing failure", e);
 	    }
 	}
     }
@@ -109,7 +106,7 @@ abstract class Base implements EventConsumer
     {
 	eventQueue.putEvent(e);
     }
-    
+
     protected void noAppsMessage()
     {
 	speech.silence(); 
@@ -136,10 +133,10 @@ abstract class Base implements EventConsumer
 	final long maxMemory = runtime.maxMemory();
 	final long allocatedMemory = runtime.totalMemory();
 	final long freeMemory = runtime.freeMemory();
-	Log.debug("core", "Memory usage information:");
-	Log.debug("core", "free memory: " + format.format(freeMemory / 1048576) + "M");
-	Log.debug("core", "allocated memory: " + format.format(allocatedMemory / 1046576) + "M");
-	Log.debug("core", "max memory: " + format.format(maxMemory / 1048576) + "M");
+	LOGGER.debug("Memory usage information:");
+	LOGGER.debug("free memory: " + format.format(freeMemory / 1048576) + "M");
+	LOGGER.debug("allocated memory: " + format.format(allocatedMemory / 1048576) + "M");
+	LOGGER.debug("max memory: " + format.format(maxMemory / 1048576) + "M");
     }
 
     public void setAreaIntroduction()
@@ -230,69 +227,9 @@ abstract class Base implements EventConsumer
 	    //		getObjForEnvironment().crash((Exception)e); else
 	    {
 		luwrain.message(e.getClass().getName() + ":" + e.getMessage(), Luwrain.MessageType.ERROR);
-		error(e, "unexpected exception in apps");
+		LOGGER.error("unexpected exception in apps", e);
 	    }
 	}
-    }
-
-            static void fatal(String msg)
-    {
-	Log.debug(LOG_COMPONENT, msg);
-    }
-
-
-    static void error(String msg)
-    {
-	System.err.println("ERROR: " + msg);
-	Log.error(LOG_COMPONENT, msg);
-    }
-
-    static void error(Throwable e, String comment)
-    {
-	Log.error(LOG_COMPONENT, "Exception " + e.getClass().getName());
-	if (e.getMessage() != null && !e.getMessage().isEmpty())
-	    Log .error(LOG_COMPONENT, "Message: " + e.getMessage());
-	if (comment != null && !comment.isEmpty())
-	    Log.error(LOG_COMPONENT, "Comment: " + comment);
-	final StringWriter w = new StringWriter();
-	final PrintWriter p = new PrintWriter(w);
-	e.printStackTrace(p);
-	w.flush();
-	p.flush();
-	for(String s: w.toString().split(System.lineSeparator(), -1))
-	    Log.error(LOG_COMPONENT, s);
-	if (comment != null && !comment.isEmpty())
-	{
-	    System.err.println("ERROR: " + comment);
-	    System.err.println("Exception: " + e.getClass().getName());
-	    if (e.getMessage() != null && !e.getMessage().isEmpty())
-		System.err.println("Message: " + e.getMessage());
-	} else
-	{
-	    System.err.println("Exception in the LUWRAIN core " + e.getClass().getName());
-	    if (e.getMessage() != null && !e.getMessage().isEmpty())
-		System.err.println("Message: " + e.getMessage());
-	}
-    }
-
-    static void error(Throwable e)
-    {
-	error(e, null);
-    }
-
-    static void warn(String msg)
-    {
-	LOGGER.warn(msg);
-    }
-
-            static void info(String msg)
-    {
-	LOGGER.info(msg);
-    }
-
-        static void debug(String msg)
-    {
-	LOGGER.debug(msg);
     }
 
     static protected final class MainStopCondition implements StopCondition

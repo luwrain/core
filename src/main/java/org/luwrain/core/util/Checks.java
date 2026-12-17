@@ -5,12 +5,15 @@ package org.luwrain.core.util;
 
 import java.io.*;
 import java.util.*;
+import org.apache.logging.log4j.*;
+
 import org.luwrain.core.*;
+
 import static java.util.Objects.*;
 
 public final class Checks
 {
-    static private final String LOG_COMPONENT = "Checks";
+    static private final Logger LOGGER = LogManager.getLogger();
 
     static private final String DEFAULT_LANG = "en";
     static private final String ENV_LANG = "LUWRAIN_LANG";
@@ -28,7 +31,7 @@ public final class Checks
 	    case "ro":
 		return cmdLineArg.trim().toLowerCase();
 	    default:
-		Log.error(LOG_COMPONENT, "unknown language \'" + cmdLineArg + "\' in the command line options");
+		LOGGER.error("unknown language '" + cmdLineArg + "' in the command line options");
 		return "";
 	    }
 	if(System.getenv().containsKey(ENV_LANG) && !System.getenv().get(ENV_LANG).trim().isEmpty())
@@ -41,7 +44,7 @@ public final class Checks
 	    case "ro":
 		return lang;
 	    default:
-		Log.warning(LOG_COMPONENT, "the environment variable " + ENV_LANG + " contains an improper value \'" + lang + "\', ignoring it");
+		LOGGER.warn("the environment variable " + ENV_LANG + " contains an improper value '" + lang + "', ignoring it");
 	    }
 	}
 	final String lang = Locale.getDefault().getISO3Language().trim().toLowerCase();
@@ -52,7 +55,7 @@ public final class Checks
 	case "rus":
 	    return "ru";
 	default:
-	    Log.warning(LOG_COMPONENT, "locale detects the UI language as " + lang + ", but it isn\'t supported, using the default language " + DEFAULT_LANG);
+	    LOGGER.warn("locale detects the UI language as " + lang + ", but it isn't supported, using the default language " + DEFAULT_LANG);
 	    return DEFAULT_LANG;
 	}
     }

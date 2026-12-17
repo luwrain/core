@@ -5,6 +5,7 @@ package org.luwrain.core.sound;
 
 import java.util.*;
 import java.net.*;
+import org.apache.logging.log4j.*;
 
 import org.luwrain.core.*;
 import org.luwrain.core.MediaResourcePlayer.*;
@@ -13,7 +14,7 @@ import static java.util.Objects.*;
 
 final class BkgPlayer
 {
-    static private final String LOG_COMPONENT = "core";
+    static private final Logger LOGGER = LogManager.getLogger();
 
     private final Luwrain luwrain;
     private final String url;
@@ -25,7 +26,7 @@ final class BkgPlayer
 	this.luwrain = requireNonNull(luwrain, "luwrain can't be null");
 	NullCheck.notEmpty(url, "url");
 	this.url = url;
-    }                                                                           
+    }
 
     void start()
     {
@@ -41,7 +42,7 @@ final class BkgPlayer
 		}
 	if (player == null)
 	{
-	    Log.error(LOG_COMPONENT, "unable to find a media resource player for " + url.toString());
+	    LOGGER.error("unable to find a media resource player for " + url);
 	    return;
 	}
 	this.instance = player.newMediaResourcePlayer(luwrain, new MediaResourcePlayer.Listener(){
@@ -54,7 +55,7 @@ final class BkgPlayer
 		}
 		@Override public void onPlayerError(Exception e)
 		{
-		    Log.error(LOG_COMPONENT, "media resource player error for " + url.toString() + ": " + e.getClass().getName() + ":" + e.getMessage());
+		    LOGGER.error("media resource player error for " + url + ": " + e.getClass().getName() + ":" + e.getMessage());
 		}
 	    });
 	play();
@@ -78,8 +79,7 @@ final class BkgPlayer
 	}
 	catch(Throwable e)
 	{
-	    Log.error(LOG_COMPONENT, "unable to start playing of " + url.toString() + ": " + e.getClass().getName() + ":" + e.getMessage());
-	    e.printStackTrace();
+	    LOGGER.error("unable to start playing of " + url + ": " + e.getClass().getName() + ":" + e.getMessage(), e);
 	}
     }
-}                                                                               
+}

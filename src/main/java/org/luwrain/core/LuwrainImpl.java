@@ -39,7 +39,6 @@ final class LuwrainImpl implements Luwrain
 
     private final Core core;
 
-
     LuwrainImpl(Core core)
     {
 	requireNonNull(core, "core can't be null");
@@ -57,14 +56,13 @@ final class LuwrainImpl implements Luwrain
 	return core.configs.load(cl);
     }
 
-
     @Override public String getDir(String type)
     {
 	requireNonNull(type, "type can't be null");
 	if (type.isEmpty())
-	    throw new IllegalArgumentException("type can't b empty ");
-			if (type.indexOf("/") >= 0)
-	    throw new IllegalArgumentException("type can't contain  slashes");
+	    throw new IllegalArgumentException("type can't be empty");
+	if (type.indexOf("/") >= 0)
+	    throw new IllegalArgumentException("type can't contain slashes");
 
 	if (type.equals("~"))
 	    return core.conf.getUserHomeDir().getAbsolutePath();
@@ -77,13 +75,12 @@ final class LuwrainImpl implements Luwrain
 	}
 	catch(IOException ex)
 	{
-	    log.error("Unable to create var dir for '"+ type + "'", ex);
+	    log.error("Unable to create var dir for '" + type + "'", ex);
 	    return null;
 	}
-
     }
 
-        @Override public <C> void updateConf(Class<C> configClass, ConfigUpdate<C> func)
+    @Override public <C> void updateConf(Class<C> configClass, ConfigUpdate<C> func)
     {
 	requireNonNull(configClass, "configClass can't be null");
 	requireNonNull(func, "func can't be null");
@@ -168,7 +165,7 @@ final class LuwrainImpl implements Luwrain
 			new MapScriptObject().add("type", type.toString()).add("text", text).add("component", component).add("category", category).add("args", new MapScriptObject(a))
 		    })));
 	return res.get();
-	    }
+    }
 
     @Override public void sendBroadcastEvent(SystemEvent e)
     {
@@ -194,19 +191,19 @@ final class LuwrainImpl implements Luwrain
 	NullCheck.notEmpty(appName, "appName");
 	if (appName.indexOf("/") >= 0)
 	    throw new IllegalArgumentException("appName contains illegal characters");
-	final Path res = getFileProperty("luwrain.dir.appdata").toPath().resolve(appName);
+	final Path res = core.conf.getUserDataDir().toPath().resolve("appdata").resolve(appName);
 	try {
 	    Files.createDirectories(res);
 	    return res;
 	}
 	catch(IOException e)
 	{
-	    error("unable to prepare application data directory:" + res.toString() + ":" + e.getClass().getName() + ":" + e.getMessage());
+	    log.error("unable to prepare application data directory:" + res.toString() + ":" + e.getClass().getName() + ":" + e.getMessage());
 	    return null;
 	}
     }
 
-    @Override public     void closeApp()
+    @Override public void closeApp()
     {
 	core.mainCoreThreadOnly();
 	core.closeApp(this);
@@ -217,13 +214,13 @@ final class LuwrainImpl implements Luwrain
 	switch(requireNonNull(pathId, "pathId can't be null"))
 	{
 	case "~":
-	    	    return core.conf.getUserHomeDir().getAbsolutePath();
-		    	case PATH_SYS_DATA_DIR:
+	    return core.conf.getUserHomeDir().getAbsolutePath();
+	case PATH_SYS_DATA_DIR:
 	    return core.conf.getDataDir().getAbsolutePath();
-	    	case PATH_SYS_JS_DIR:
+	case PATH_SYS_JS_DIR:
 	    return core.conf.getJsDir().getAbsolutePath();
 	}
-	if (pathId.startsWith("var:") || pathId.startsWith("VAR:") && pathId.length() >= 5)
+	if ((pathId.startsWith("var:") || pathId.startsWith("VAR:")) && pathId.length() > 4)
 	{
 	    final var f = new File(core.conf.userVarDir, pathId.substring(4));
 	    try {
@@ -238,7 +235,7 @@ final class LuwrainImpl implements Luwrain
 	return null;
     }
 
-        @Override public String getString(String strId)
+    @Override public String getString(String strId)
     {
 	requireNonNull(strId, "strId");
 	if (strId.startsWith("static:") || strId.startsWith("STATIC:"))
@@ -262,7 +259,7 @@ final class LuwrainImpl implements Luwrain
 	runUiSafely(()->core.launchAppCrash(app));
     }
 
-        @Override public void crash(Throwable e)
+    @Override public void crash(Throwable e)
     {
 	requireNonNull(e, "e can't be null");
 	e.printStackTrace();
@@ -331,14 +328,14 @@ final class LuwrainImpl implements Luwrain
 	return null;
     }
 
-        @Override public <T> List<T> createInstances(Class<T> c)
+    @Override public <T> List<T> createInstances(Class<T> c)
     {
 	requireNonNull(c, "c can't be null");
 	//TODO: Configurable list
-	    return core.extensions.load(c);
+	return core.extensions.load(c);
     }
 
-        @Override public FileFetcher[] findFetchers(String url)
+    @Override public FileFetcher[] findFetchers(String url)
     {
 	notEmpty(url, "url");
 	final var fetchers = new ArrayList<FileFetcher>(core.extensions.getLoadedExtObjects(FileFetcher.class));
@@ -361,17 +358,17 @@ final class LuwrainImpl implements Luwrain
     {
 	notNull(area, "area");
 	core.mainCoreThreadOnly();
-		final Area frontArea = core.getFrontAreaFor(this, area);
-	if (frontArea == null)//The area isn't known by the appp manager
+	final Area frontArea = core.getFrontAreaFor(this, area);
+	if (frontArea == null)//The area isn't known by the app manager
 	    return;
 	core.windowManager.redrawArea(frontArea);
-	    }
+    }
 
     @Override public void onAreaNewName(Area area)
     {
 	notNull(area, "area");
 	core.mainCoreThreadOnly();
-		final Area frontArea = core.getFrontAreaFor(this, area);
+	final Area frontArea = core.getFrontAreaFor(this, area);
 	if (frontArea == null)//Area isn't known by the applications manager, generally admissible situation
 	    return;
 	core.windowManager.redrawArea(frontArea);
@@ -434,7 +431,7 @@ final class LuwrainImpl implements Luwrain
     {
 	requireNonNull(fileName, "fileName can't be null");
 	if (fileName.isEmpty())
-	    throw new IllegalArgumentException("fileName can't be null");
+	    throw new IllegalArgumentException("fileName can't be empty");
 	runUiSafely(()-> core.fileTypes.launch(core, new String[]{ fileName }) );
     }
 
@@ -454,30 +451,11 @@ final class LuwrainImpl implements Luwrain
 	NullCheck.notEmpty(sectName, "sectName");
 	core.mainCoreThreadOnly();
 	final String url = core.helpSects.getSectionUrl(sectName);
-	if (url.isEmpty())
+	if (url == null || url.isEmpty())
 	    return false;
 	launchApp("reader", new String[]{url});
 	return true;
     }
-
-
-    /*
-    @Override public String suggestContentType(java.net.URL url, ContentTypes.ExpectedType expectedType)
-    {
-	requireNonNull(url, "url can't be null");
-	requireNonNull(expectedType, "expectedType can't be null");
-	return core.contentTypes.suggestContentType(url, expectedType);
-    }
-    */
-
-    /*
-    @Override public String suggestContentType(java.io.File file, ContentTypes.ExpectedType expectedType)
-    {
-	requireNonNull(file, "file can't be null");
-	requireNonNull(expectedType, "expectedType can't be null");
-	return core.contentTypes.suggestContentType(file, expectedType);
-    }
-    */
 
     //sound can be null, means to stop a playback
     @Override public void playSound(Sounds sound)
@@ -485,12 +463,11 @@ final class LuwrainImpl implements Luwrain
 	runUiSafely(()->core.soundManager.playIcon(sound));
     }
 
-        @Override public void playSound(File file)
+    @Override public void playSound(File file)
     {
 	requireNonNull(file, "file can't be null");
 	runUiSafely(()->core.soundManager.playIcon(file));
     }
-
 
     @Override public void popup(Popup popup)
     {
@@ -500,7 +477,7 @@ final class LuwrainImpl implements Luwrain
 	if (luwrainObj == null)
 	    throw new IllegalArgumentException("The popup doesn't contain any Luwrain object");
 	final StopCondition stopCondition = ()->popup.isPopupActive();
-		if (core.interfaces.forPopupsWithoutApp(luwrainObj))
+	if (core.interfaces.forPopupsWithoutApp(luwrainObj))
 	{
 	    core.popup(null, popup, Popup.Position.BOTTOM, stopCondition, popup.getPopupFlags());
 	    return;
@@ -508,7 +485,7 @@ final class LuwrainImpl implements Luwrain
 	final Application app = core.interfaces.findApp(luwrainObj);
 	if (app == null)
 	{
-	    warn("trying to open a popup with the Luwrain obj which isn't allowed to open popups");
+	    log.warn("trying to open a popup with the Luwrain obj which isn't allowed to open popups");
 	    throw new IllegalArgumentException("the luwrain object provided by the popup isn't allowed to open popups");
 	}
 	core.popup(app, popup, Popup.Position.BOTTOM, stopCondition, popup.getPopupFlags());
@@ -604,8 +581,7 @@ final class LuwrainImpl implements Luwrain
 	    });
     }
 
-    @Override public void speakLetter(char letter,
-				      int pitch, int rate)
+    @Override public void speakLetter(char letter, int pitch, int rate)
     {
 	runUiSafely(()->{
 		switch(letter)
@@ -690,6 +666,8 @@ final class LuwrainImpl implements Luwrain
     @Override public Object runLaterSync(Callable callable)
     {
 	requireNonNull(callable, "callable can't be null");
+	if (core.isMainCoreThread())
+	    throw new IllegalStateException("runLaterSync() may not be called from the main core thread");
 	final Core.CallableEvent event = new Core.CallableEvent(callable);
 	core.enqueueEvent(event);
 	try {
@@ -709,11 +687,11 @@ final class LuwrainImpl implements Luwrain
 	if (core.isMainCoreThread())
 	{
 	    try {
-		return callable.call(); 
+		return callable.call();
 	    }
 	    catch(Throwable e)
 	    {
-		error(e, "exception on processing of CallableEvent");
+		log.error("exception on processing of CallableEvent", e);
 		return null;
 	    }
 	} else
@@ -723,7 +701,7 @@ final class LuwrainImpl implements Luwrain
     @Override public int xGetSpeechRate()
     {
 	core.mainCoreThreadOnly();
-	return  core.speech.getRate();
+	return core.speech.getRate();
     }
 
     @Override public void xSetSpeechRate(int value)
@@ -748,31 +726,6 @@ final class LuwrainImpl implements Luwrain
     {
 	core.mainCoreThreadOnly();
 	return core.objRegistry.getShortcutNames();
-    }
-
-    @Override public java.io.File getFileProperty(String propName)
-    {
-	NullCheck.notEmpty(propName, "propName");
-	//FIXME:	core.mainCoreThreadOnly();
-	return null;
-    }
-
-    /*
-    @Override public OsCommand runOsCommand(String cmd, String dir,
-					    OsCommand.Output output, OsCommand.Listener listener)
-    {
-	NullCheck.notEmpty(cmd, "cmd");
-	requireNonNull(dir, "dir can't be null");
-	core.mainCoreThreadOnly();
-	return core.os.runOsCommand(cmd, (!dir.isEmpty())?dir:getFileProperty("luwrain.dir.userhome").getAbsolutePath(), output, listener);
-    }
-    */
-
-    @Override public String getProperty(String propName)
-    {
-	NullCheck.notEmpty(propName, "propName");
-	//FIXME:	core.mainCoreThreadOnly();
-	return null;
     }
 
     @Override public void setEventResponse(EventResponse eventResponse)
@@ -812,7 +765,7 @@ final class LuwrainImpl implements Luwrain
 		}
 		catch(Throwable e)
 		{
-		    error(e, "exception in a background thread");
+		    log.error("exception in a background thread", e);
 		    crash(e);
 		}
 	}).start();
@@ -841,14 +794,14 @@ final class LuwrainImpl implements Luwrain
 	return core.unloadDynamicExtension(extId);
     }
 
-        @Override public String getSpeakableText(String text, SpeakableTextType type)
+    @Override public String getSpeakableText(String text, SpeakableTextType type)
     {
 	requireNonNull(text, "text can't be null");
 	requireNonNull(type, "type can't be null");
 	return core.i18n.getSpeakableText(text, type);
     }
 
-        @Override public boolean runHooks(String hookName, HookRunner runner)
+    @Override public boolean runHooks(String hookName, HookRunner runner)
     {
 	NullCheck.notEmpty(hookName, "hookName");
 	requireNonNull(runner, "runner can't be null");
@@ -862,14 +815,14 @@ final class LuwrainImpl implements Luwrain
 	core.interaction.showGraphical(graphicalMode);
     }
 
-    @Override public     ScriptFile[] getScriptFilesList(String componentName)
+    @Override public ScriptFile[] getScriptFilesList(String componentName)
     {
 	notEmpty(componentName, "componentName");
 	final List<ScriptFile> res = core.extensions.getScriptFiles(componentName);
 	return res.toArray(new ScriptFile[res.size()]);
     }
 
-        @Override public String loadScript(ScriptSource scriptSource) throws ExtensionException
+    @Override public String loadScript(ScriptSource scriptSource) throws ExtensionException
     {
 	notNull(scriptSource, "scriptSource");
 	return core.loadScript(scriptSource);
@@ -882,7 +835,7 @@ final class LuwrainImpl implements Luwrain
 	return core.os.escapeString(style, text);
     }
 
-@Override public java.io.File createTempFile(String prefix)
+    @Override public java.io.File createTempFile(String prefix)
     {
 	notNull(prefix, "prefix");
 	return core.tempFiles.createTempFile(!prefix.trim().isEmpty()?prefix.trim():"unknown");
@@ -894,7 +847,6 @@ final class LuwrainImpl implements Luwrain
 	final var r = new org.luwrain.core.events.resp.HintResponse(hint);
 	r.announce(this, core.eventResponseSpeech, core.commonSett);
     }
-
 
     private void runInMainThread(Runnable runnable)
     {

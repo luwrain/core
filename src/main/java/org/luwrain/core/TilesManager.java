@@ -3,11 +3,14 @@
 
 package org.luwrain.core;
 
-import static org.luwrain.core.Base.*;
+import org.apache.logging.log4j.*;
+
 import static org.luwrain.core.NullCheck.*;
 
 final class TilesManager
 {
+    static private final Logger LOGGER = LogManager.getLogger();
+
     final AppManager apps;
     private boolean activePopup = false;
 
@@ -137,7 +140,7 @@ windows = constructLayoutOfApp(activeApp); else
 	final AreaLayout layout = apps.getFrontAreaLayout(app);
 	if (layout == null)
 	{
-	    warn("got null area layout for the application " + app.getClass().getName());
+	    LOGGER.warn("got null area layout for the application " + app.getClass().getName());
 	    return null;
 	}
 	final Tiles tiles = new Tiles();

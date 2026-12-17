@@ -21,15 +21,14 @@ final class Core extends EventDispatching
     final OperatingSystem os;
     final Interaction interaction;
     final org.luwrain.shell.Conversations conversations;
-        final WavePlayers.Player wavePlayer = new WavePlayers.Player();
-        final UniRefProcManager uniRefProcs = new UniRefProcManager();//FIXME:
-final EventResponse.Speech eventResponseSpeech;
+    final WavePlayers.Player wavePlayer = new WavePlayers.Player();
+    final UniRefProcManager uniRefProcs = new UniRefProcManager();//FIXME:
+    final EventResponse.Speech eventResponseSpeech;
 
     org.luwrain.player.Player player = null;
-        private Application desktop = null;
+    private Application desktop = null;
     private volatile boolean wasInputEvents = false;
     CommonSettings commonSett = null;
-
 
     Core(Config conf)
     {
@@ -44,7 +43,7 @@ final EventResponse.Speech eventResponseSpeech;
     void run()
     {
 	init();
-    interaction.startInputEventsAccepting(this);
+	interaction.startInputEventsAccepting(this);
 	windowManager.redraw();
 	//soundManager.startingMode();
 	workers.doWork(objRegistry.getWorkers());
@@ -52,20 +51,20 @@ final EventResponse.Speech eventResponseSpeech;
 	eventLoop(mainStopCondition);
 	workers.finish();
 	soundManager.playIcon(Sounds.SHUTDOWN);
-	    try {
-		Thread.sleep(3000);//FIXME:
-	    } catch (InterruptedException ie)
-	    {
-		Thread.currentThread().interrupt();
-	    }
+	try {
+	    Thread.sleep(3000);//FIXME:
+	} catch (InterruptedException ie)
+	{
+	    Thread.currentThread().interrupt();
+	}
 	interaction.stopInputEventsAccepting();
 	extensions.close();
     }
 
-        @Override public void onBeforeEventProcessing()
+    @Override public void onBeforeEventProcessing()
     {
-		  stopAreaListening();
-	  wasInputEvents = true;
+	stopAreaListening();
+	wasInputEvents = true;
     }
 
     @Override protected void processEventResponse(EventResponse eventResponse)
@@ -95,14 +94,14 @@ final EventResponse.Speech eventResponseSpeech;
 	if (cmdName.trim().startsWith("app "))
 	{
 	    if (!runAppCommand(cmdName.trim()))
-			    message(i18n.getStaticStr("NoCommand"), Luwrain.MessageType.ERROR);
+		message(i18n.getStaticStr("NoCommand"), Luwrain.MessageType.ERROR);
 	    return;
 	}
 	if (!commands.run(cmdName.trim()))
 	    message(i18n.getStaticStr("NoCommand"), Luwrain.MessageType.ERROR);
     }
 
-        private boolean runAppCommand(String command)
+    private boolean runAppCommand(String command)
     {
 	notEmpty(command, "command");
 	if (!command.startsWith("app "))
@@ -134,7 +133,7 @@ final EventResponse.Speech eventResponseSpeech;
 	    }
 	    catch(ExtensionException e)
 	    {
-		error(e, "unable to load script " + f.toString());
+		LOGGER.error("unable to load script " + f.toString(), e);
 	    }
 	initI18n();
 	speech.init();
@@ -150,7 +149,7 @@ final EventResponse.Speech eventResponseSpeech;
 	    configs.save(this.commonSett);
 	} else
 	    this.commonSett = sett;
-	    }
+    }
 
     String loadScript(ScriptSource script) throws ExtensionException
     {
@@ -185,8 +184,8 @@ final EventResponse.Speech eventResponseSpeech;
     {
 	for(Command sc: Commands.getCommands(this, conversations))
 	    commands.add(luwrain, sc);//FIXME:
-	    for(Command sc: Commands.getNonStandaloneCommands(this, conversations))
-		commands.add(luwrain, sc);//FIXME:
+	for(Command sc: Commands.getNonStandaloneCommands(this, conversations))
+	    commands.add(luwrain, sc);//FIXME:
 	final UniRefProc[] standardUniRefProcs = UniRefProcs.createStandardUniRefProcs(luwrain);
 	for(UniRefProc proc: standardUniRefProcs)
 	    uniRefProcs.add(luwrain, proc);//FIXME:
@@ -194,15 +193,14 @@ final EventResponse.Speech eventResponseSpeech;
 	{
 	    //	    objRegistry.takeObjects(e.ext, e.luwrain);
 	    objRegistry.takeObjects(e.ext, e.extObjects);
-	    //	    final Extension ext = e.ext;
 	    //FIXME:
 	    for(UniRefProc p: e.ext.getUniRefProcs(e.luwrain))
 		if (!uniRefProcs.add(luwrain, p))
-		    warn("the uniRefProc \'" + p.getUniRefType() + "\' of extension " + e.getClass().getName() + " has been refused by  the uniRefProcs manager to be registered");
+		    LOGGER.warn("the uniRefProc '" + p.getUniRefType() + "' of extension " + e.getClass().getName() + " has been refused by the uniRefProcs manager to be registered");
 	    //FIXME:
 	    for(Command c: e.ext.getCommands(e.luwrain))
 		if (!commands.add(luwrain, c))
-		    warn("command \'" + c.getName() + "\' of extension " + e.getClass().getName() + " has been refused by  the commands manager to be registered");
+		    LOGGER.warn("command '" + c.getName() + "' of extension " + e.getClass().getName() + " has been refused by the commands manager to be registered");
 	}
     }
 
@@ -214,11 +212,11 @@ final EventResponse.Speech eventResponseSpeech;
 	    }
 	    catch (Exception ex)
 	    {
-		error(ex, "extension " + e.getClass().getName() + " thrown an exception on i18n");
+		LOGGER.error("extension " + e.getClass().getName() + " thrown an exception on i18n", ex);
 	    }
 	if (!i18n.selectLang(lang))
 	{
-	    Log.fatal("core", "unable to choose matching language for i18n, requested language is \'" + lang + "\'");
+	    LOGGER.fatal("unable to choose matching language for i18n, requested language is '" + lang + "'");
 	    return;
 	}
     }
@@ -282,7 +280,7 @@ final EventResponse.Speech eventResponseSpeech;
 
     void quit()
     {
-	    mainStopCondition.stop();
+	mainStopCondition.stop();
     }
 
     //It is admissible situation if shortcut returns null
@@ -290,10 +288,10 @@ final EventResponse.Speech eventResponseSpeech;
     {
 	notEmpty(shortcutName, "shortcutName");
 	notNullItems(args, "args");
-	debug("launching the app \'" + shortcutName + "\' with " + args.length + " argument(s)");
+	LOGGER.debug("launching the app '" + shortcutName + "' with " + args.length + " argument(s)");
 	mainCoreThreadOnly();
 	for(int i = 0;i < args.length;++i)
-	    debug("args[" + i + "]: " + args[i]);
+	    LOGGER.debug("args[" + i + "]: " + args[i]);
 	final Shortcut shortcut = objRegistry.getShortcut(shortcutName);
 	if (shortcut == null)
 	{
@@ -350,7 +348,7 @@ final EventResponse.Speech eventResponseSpeech;
 			apps.setActiveApp(a);
 			onNewAreasLayout();
 			this.announcement = AnnouncementType.APP;
-						return;
+			return;
 		    }
 		}
 	}
@@ -363,19 +361,19 @@ final EventResponse.Speech eventResponseSpeech;
 	    }
 	    catch (OutOfMemoryError e)
 	    {
-		error("no enough memory to launch the app of the class " + app.getClass().getName());
+		LOGGER.error("no enough memory to launch the app of the class " + app.getClass().getName());
 		message(i18n.getStaticStr("AppLaunchNoEnoughMemory"), Luwrain.MessageType.ERROR);
 		return;
 	    }
 	    catch (Throwable e)
 	    {
-		error(e, "application " + app.getClass().getName() + " has thrown an exception on onLaunch()");
+		LOGGER.error("application " + app.getClass().getName() + " has thrown an exception on onLaunch()", e);
 		launchAppCrash(new org.luwrain.app.crash.App(e, app, null));
 		return;
 	    }
-if (initResult.getType() != InitResult.Type.OK)
-{
-    launchAppCrash(new org.luwrain.app.crash.App(new org.luwrain.app.crash.InitResultException(initResult), app, null));
+	    if (initResult.getType() != InitResult.Type.OK)
+	    {
+		launchAppCrash(new org.luwrain.app.crash.App(new org.luwrain.app.crash.InitResultException(initResult), app, null));
 		return;
 	    }
 	    if (initResult == null || !initResult.isOk())
@@ -394,7 +392,7 @@ if (initResult.getType() != InitResult.Type.OK)
 	soundManager.stopStartingMode();
 	onNewAreasLayout();
 	this.announcement = AnnouncementType.APP;
-	    }
+    }
 
     void launchAppCrash(Luwrain instance, Throwable e)
     {
@@ -419,14 +417,14 @@ if (initResult.getType() != InitResult.Type.OK)
 	    return;
 	}
 	if (initResult == null || !initResult.isOk())
-	    {
-		interfaces.release(o);
-		return;
-	    }
+	{
+	    interfaces.release(o);
+	    return;
+	}
 	if (!apps.newApp(app))
 	{
 	    interfaces.release(o);
-	    return; 
+	    return;
 	}
 	onNewAreasLayout();
 	this.announcement = AnnouncementType.APP;
@@ -456,7 +454,7 @@ if (initResult.getType() != InitResult.Type.OK)
 	}
 	catch(Throwable e)
 	{
-	    error(e, "closing the app " + app.getClass().getName());
+	    LOGGER.error("closing the app " + app.getClass().getName(), e);
 	}
 	apps.removeApp(app);
 	interfaces.release(instance);
@@ -470,7 +468,7 @@ if (initResult.getType() != InitResult.Type.OK)
 	apps.switchNextApp();
 	onNewAreasLayout();
 	this.announcement = AnnouncementType.APP;
-	    }
+    }
 
     void announceActiveAreaIface()
     {
@@ -479,12 +477,12 @@ if (initResult.getType() != InitResult.Type.OK)
 
     void onNewAreaLayout(Luwrain instance)
     {
-		notNull(instance, "instance");
+	notNull(instance, "instance");
 	mainCoreThreadOnly();
 	final Application app = interfaces.findApp(instance);
 	if (app == null)
 	{
-	    warn("trying to update area layout with the unknown app instance");
+	    LOGGER.warn("trying to update area layout with the unknown app instance");
 	    return;
 	}
 	apps.updateAppAreaLayout(app);
@@ -514,11 +512,9 @@ if (initResult.getType() != InitResult.Type.OK)
 	announceActiveArea();
 	eventLoop(popupStopCondition);
 	apps.closeLastPopup();
-onNewAreasLayout();
+	onNewAreasLayout();
 	setAreaIntroduction();
     }
-
-
 
     //May return -1
     int getAreaVisibleHeightIface(Luwrain instance, Area area)
@@ -630,7 +626,7 @@ onNewAreasLayout();
     void fontSizeInc()
     {
 	mainCoreThreadOnly();
-	interaction.setDesirableFontSize(interaction.getFontSize() + 5); 
+	interaction.setDesirableFontSize(interaction.getFontSize() + 5);
 	windowManager.redraw();
 	apps.sendBroadcastEvent(new SystemEvent(SystemEvent.Type.BROADCAST, SystemEvent.Code.FONT_SIZE_CHANGED));
 	message(i18n.getStaticStr("FontSize") + " " + interaction.getFontSize(), Luwrain.MessageType.REGULAR);
@@ -641,13 +637,13 @@ onNewAreasLayout();
 	mainCoreThreadOnly();
 	if (interaction.getFontSize() < 15)
 	    return;
-	interaction.setDesirableFontSize(interaction.getFontSize() - 5); 
+	interaction.setDesirableFontSize(interaction.getFontSize() - 5);
 	windowManager.redraw();
 	apps.sendBroadcastEvent(new SystemEvent(SystemEvent.Type.BROADCAST, SystemEvent.Code.FONT_SIZE_CHANGED));
 	message(i18n.getStaticStr("FontSize") + " " + interaction.getFontSize(), Luwrain.MessageType.REGULAR);
     }
 
-            boolean runCommand(String command)
+    boolean runCommand(String command)
     {
 	notNull(command, "command");
 	mainCoreThreadOnly();

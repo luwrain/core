@@ -6,6 +6,7 @@ package org.luwrain.core.sound;
 import java.net.*;
 import java.io.*;
 import java.nio.file.*;
+import org.apache.logging.log4j.*;
 
 import org.luwrain.core.*;
 
@@ -13,6 +14,8 @@ import static java.util.Objects.*;
 
 public final class Manager
 {
+    static private final Logger LOGGER = LogManager.getLogger();
+
     private final Luwrain luwrain;
     private final Configs configs;
     private final Icons icons;
@@ -135,7 +138,7 @@ this.configs = requireNonNull(configs, "configs can't be null");
 	}
 	catch(MalformedURLException e)
 	{
-	    Log.warning("core", "unable to construct sound file URL using string \'" + fileName + "\'");
+	    LOGGER.warn("unable to construct sound file URL using string '" + fileName + "'");
 	    return fileName;
 	}
     }
