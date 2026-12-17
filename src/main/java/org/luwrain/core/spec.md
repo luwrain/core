@@ -2,12 +2,34 @@
 
 This document describes the logic found in the following files:
 
+- Action.java
+- AppManager.java
 - Area.java
+- AreaLayout.java
+- Areas.java
 - Application.java
+- Base.java
+- Command.java
+- CommandManager.java
+- Config.java
+- Configs.java
+- Core.java
+- Event.java
+- EventQueue.java
+- EventResponse.java
+- Extension.java
+- ExtensionObject.java
+- ExtensionsManager.java
+- HotPoint.java
+- HotPointControl.java
+- LineMarks.java
+- Lines.java
 - Luwrain.java
 - LuwrainImpl.java
-- Base.java
-- Core.java
+- MarkedLines.java
+- MonoApp.java
+- MutableLines.java
+- Shortcut.java
 
 Only these files were read when this specification was written. References to other types are mentioned only as they appear in the read files.
 
@@ -47,6 +69,113 @@ The Area interface declares these methods:
 - onAreaQuery
 - getAreaActions
 
+## Lines
+
+Lines is the basic visual representation contract. It declares:
+
+- getLineCount
+- getLine
+
+## HotPoint
+
+HotPoint declares the position of the focused point inside an Area:
+
+- getHotPointX
+- getHotPointY
+
+## HotPointControl
+
+HotPointControl extends HotPoint and adds mutable, transactional control over the hot point position:
+
+- beginHotPointTrans
+- endHotPointTrans
+- getHotPointX
+- setHotPointX
+- getHotPointY
+- setHotPointY
+
+The begin and end transaction methods suggest that hot point changes can be grouped, although the exact effect is not visible from this interface alone.
+
+## MarkedLines
+
+MarkedLines extends Lines and allows each line to carry marks:
+
+- getLineMarks
+
+## LineMarks
+
+LineMarks describes marks associated with a line:
+
+- getMarks returns the marks.
+- findAtPos returns marks at a given position.
+- filter returns a new LineMarks containing only marks matching a predicate.
+- transform applies a transformation function to every mark.
+
+The nested Mark interface describes a single mark with:
+
+- getType, returning WEAK or EXPANDABLE
+- getPosFrom and getPosTo
+- getMarkObject
+- repos, which creates a repositioned copy of the mark
+
+The nested MarkObject is an empty marker interface used as the payload type for a mark.
+
+## MutableLines
+
+MutableLines extends Lines and adds mutable operations:
+
+- update accepts an Updating callback that receives the MutableLines instance
+- getLinesAsArray returns the lines as an array
+- getLines returns the lines as a List
+- setLines replaces all lines
+- add appends a line
+- add inserts a line at an index
+- removeLine removes a line at an index
+- setLine changes one line
+- clear removes all lines
+
+## Action
+
+Action is an immutable action descriptor. It contains:
+
+- name
+- title
+- inputEvent, which may be null
+
+The two-argument constructor creates an Action without an associated input event. The three-argument constructor creates an Action with an input event.
+
+Name and title must be non-null and non-empty.
+
+## AreaLayout
+
+AreaLayout describes how up to three Areas are arranged on the screen for one application.
+
+Supported layout types are:
+
+- SINGLE
+- LEFT_RIGHT
+- TOP_BOTTOM
+- LEFT_TOP_BOTTOM
+- LEFT_RIGHT_BOTTOM
+
+The class stores a layout type and references to area1, area2, and area3. The number of required Areas depends on the type.
+
+There are several constructors:
+
+- one Area for SINGLE
+- two Areas for LEFT_RIGHT or TOP_BOTTOM
+- three Areas for LEFT_TOP_BOTTOM or LEFT_RIGHT_BOTTOM
+- an Area array constructor that validates the array length against the type
+
+The class provides:
+
+- isValid, which checks that all required Area references are present
+- getAreas, which returns the Areas in layout order
+- getDefaultArea, which returns area1
+- hasArea, which checks whether a given Area is part of the layout
+- getNextArea, which returns the next Area cyclically
+- getPrevArea, which returns the previous Area cyclically
+
 ## Application
 
 Application is a general interface for objects suitable for running in LUWRAIN as an application.
@@ -63,6 +192,22 @@ The Application interface declares these methods:
 - getAppName
 - getAreaLayout
 - onLaunchApp
+
+## MonoApp
+
+MonoApp extends Application and represents an application that should support only one instance at a time.
+
+It declares the Result enum with these values:
+
+- DO_NOTHING
+- SECOND_INSTANCE_PERMITTED
+- BRING_FOREGROUND
+
+It also declares:
+
+- onMonoAppSecondInstance
+
+When a second instance of a MonoApp is launched, the already running instance is asked how to handle it. The result determines whether the second instance is permitted, ignored, or causes the existing instance to be brought to the foreground.
 
 ## Luwrain
 
@@ -239,9 +384,29 @@ MainStopCondition is a simple stop condition that stays active until stop is cal
 
 PopupStopCondition combines a parent stop condition and a popup-specific stop condition. It continues only while it is not cancelled and both underlying conditions allow continuation.
 
+## Areas
+
+Areas is an abstract class that extends Base and adds the management of applications, tiles, and windows.
+
+It owns:
+
+- AppManager apps
+- TilesManager tiles
+- WindowManager windowManager
+
+The constructor creates these managers and passes the interaction object from the configuration to the WindowManager.
+
+Areas provides:
+
+- onNewAreasLayout, which updates popup state, redraws the window manager, and updates the background sound
+- updateBackgroundSound, which asks the active Area for a BackgroundSoundQuery and plays the returned sound or stops background sound
+- getFrontAreaFor, which resolves a given Area to the effective front Area for a Luwrain instance
+
+When updating the background sound, if a specific Area was requested and is not the active Area, nothing happens. If the active Area provides a background sound, it is played. Otherwise, when a popup is active the popup background sound is played, otherwise background sound is stopped.
+
 ## Core
 
-Core is the central class of LUWRAIN. It extends EventDispatching, which in turn is part of Base's hierarchy as used here.
+Core is the central class of LUWRAIN. It extends EventDispatching.
 
 Core owns:
 
@@ -316,16 +481,211 @@ Core also handles:
 - getting visible Area height and width
 - getting screen width and height
 
+## AppManager
+
+AppManager is responsible for tracking launched applications, the desktop application, and popups.
+
+It keeps:
+
+- the desktop LaunchedApp
+- a list of launched applications
+- the index of the active application
+- a LaunchedAppPopups shell for environment popups
+- a list of opened popups
+
+Key behavior:
+
+- setDesktopApp wraps the desktop Application in a LaunchedApp and initializes it.
+- getLaunchedApps returns the underlying Application objects.
+- setActiveApp makes the given Application active.
+- isActiveApp reports whether the given Application is active. The desktop is considered active when no regular application is active.
+- getActiveApp returns the active Application or the desktop Application.
+- newApp either activates an already launched application or creates a new LaunchedApp, initializes it, remembers which application was active before launch, adds it, and makes it active.
+- removeApp removes a LaunchedApp, clears references to it as the previously active application, and chooses a new active application. It prefers the application that was active before the removed one was launched.
+- switchNextApp cycles through regular applications. If currently on the desktop, it removes desktop review wrappers and activates the first regular application.
+- updateAppAreaLayout refreshes the Area layout for the desktop or a regular application.
+- setActiveAreaForApp sets the active Area for an application, for non-popup Areas only.
+- getFrontActiveAreaForActiveApp returns the front active Area of the active application or desktop.
+- addNewPopup records a popup for an application or the shell and adds an OpenedPopup to the popup stack.
+- closeLastPopup removes the most recent popup from the stack and from its owning application or shell.
+- isLastPopupDiscontinued reports whether the stop condition of the last popup has ended.
+- hasAnyPopup reports whether any popup is open.
+- hasPopupOfApp reports whether a particular application has an open popup.
+- getAppOfLastPopup returns the Application associated with the most recent popup, or null for a shell popup.
+- getFrontAreaOfTopPopup returns the front Area of the top popup.
+- getFrontAreaLayout returns the front Area layout for an application.
+- isAppLaunched reports whether an application is the desktop or is present in the launched list.
+- getCorrespondingEffectiveArea resolves a natural or wrapper Area to the corresponding front Area for an application, or searches across all applications and the shell.
+- getAreaWrapping finds the OpenedArea wrapping a given Area across the desktop, applications, and shell.
+- setAreaWrapper assigns a wrapper created by an AreaWrapperFactory to the wrapping if it has no wrapper yet.
+- getPositionOfTopPopup returns the position of the top popup.
+- onNewPopupOpening cancels earlier popups of the same Area class when the new popup is opened with NO_MULTIPLE_COPIES.
+- sendBroadcastEvent sends a system event to all launched applications.
+
+## Command
+
+Command is a context-independent named action in the system. It can be assigned to a hotkey and performed regardless of the current application context.
+
+It declares:
+
+- getName
+- onCommand
+
+A command may have a native implementation provided through an extension or a JavaScript implementation.
+
+## CommandManager
+
+CommandManager stores commands in a map keyed by command name.
+
+It provides:
+
+- add, which registers a command under its name. Empty names and duplicate names are rejected.
+- run, which looks up a command by name, calls onCommand with the associated Luwrain object, and calls crash on that Luwrain object if the command throws.
+- getCommandNames, which returns sorted command names.
+- deleteByInstance, which removes all commands associated with a given Luwrain object.
+
+Each stored entry keeps the Luwrain object, the command name, and the Command instance.
+
+## Config
+
+Config is a plain data object holding the core configuration. It is annotated with Lombok Data and NoArgsConstructor.
+
+Its fields include directories and files:
+
+- appDir
+- dataDir
+- userHomeDir
+- userDataDir
+- configsDir
+- jsDir
+- packsDir
+- soundsDir
+- userVarDir
+
+It also contains:
+
+- lang
+- args
+- configs
+- coreClassLoader
+- interaction
+- operatingSystem
+
+## Configs
+
+Configs is an AutoCloseable persistence layer for configuration objects.
+
+It stores configuration objects in an H2 MVStore file named configs.mvdb in the configuration directory, using Gson for JSON serialization.
+
+It provides:
+
+- getKeys
+- load, which deserializes the stored JSON for a class name, or returns null when absent
+- save, which serializes an object under its class name
+- delete by class
+- delete by class name
+- update, which loads or creates an instance, applies a ConfigUpdate callback, and saves the result
+- close, which closes the MVStore
+
+All public methods are synchronized.
+
+## Event
+
+Event is the base class for events processed by the core.
+
+It has a processed flag and a synchronization object.
+
+- markAsProcessed marks the event processed and wakes all threads waiting on waitForBeProcessed.
+- waitForBeProcessed blocks the current thread until the event has been processed. It must not be called from the main core thread because that would hang the system.
+
+## EventQueue
+
+EventQueue is a synchronized queue of events.
+
+It stores events in a LinkedList with a maximum length limit of 1024.
+
+- putEvent adds an event and notifies waiting threads. If the queue is full, the event is dropped and a warning is logged.
+- pickEvent waits until an event is available, then removes and returns the first event.
+
+## EventResponse
+
+EventResponse represents a response to a processed event that should be announced.
+
+It declares a nested Speech interface with:
+
+- speak, which speaks text fragments
+- speakLetter, which speaks a single letter
+
+It also declares:
+
+- announce, which announces the response using the given Luwrain instance, speech object, and common settings.
+
+## Extension
+
+Extension is the interface implemented by native extensions.
+
+It declares:
+
+- init, which initializes the extension and returns an error message or null on success
+- getCommands
+- getExtObjects
+- i18nExtension
+- getControlPanelFactories
+- getUniRefProcs
+- close
+
+## ExtensionObject
+
+ExtensionObject is the base interface for objects provided by extensions.
+
+It declares:
+
+- getExtObjName
+
+## ExtensionsManager
+
+ExtensionsManager loads and manages extensions. It implements AutoCloseable.
+
+It defines an Entry that holds:
+
+- the Extension
+- the Luwrain object
+- a randomly generated UUID id
+- the ExtensionObject array returned by the extension
+
+It provides:
+
+- load, which loads extensions through ServiceLoader, requests a Luwrain object for each, calls init, and keeps only successfully initialized extensions.
+- load, which loads instances of a given class through ServiceLoader.
+- loadFromExtensions, which collects extension objects assignable to a class.
+- close, which closes all extensions, releases their Luwrain objects, and discards the extension list.
+- getLoadedExtObjects, which returns loaded extension objects assignable to a class.
+- runHooks, which runs a hook through all extensions that implement HookContainer.
+- getScriptFiles, which finds JavaScript extension files for a component in the JS directory and in installed packs. Files must end with .js and have a name prefix matching the component name before the first dash.
+
+ExtensionsManager also declares the InterfaceRequest interface with a single method getInterfaceObj.
+
 ## Summary
 
 The read files show a layered design:
 
+- Lines, MarkedLines, MutableLines, LineMarks, HotPoint, and HotPointControl define visual content and focus-point contracts.
 - Area defines interactive visual objects.
-- Application defines top-level interactive programs built from Areas.
+- Action describes an action that an Area can expose.
+- AreaLayout describes how Areas are arranged for an application.
+- Application and MonoApp define top-level interactive programs built from Areas.
 - Luwrain is a per-application or per-extension facade.
 - LuwrainImpl implements that facade by delegating to Core.
 - Base provides shared infrastructure and the main event loop.
+- Areas extends Base and adds application, tile, and window management.
 - Core provides the concrete startup, application lifecycle, popup, message, speech, and command logic.
+- AppManager tracks launched applications, the desktop, active areas, and popups.
+- Command and CommandManager define and dispatch context-independent commands.
+- Shortcut defines how an application is prepared for launch from a shortcut.
+- Config and Configs hold and persist configuration.
+- Event and EventQueue form the event processing pipeline.
+- EventResponse describes how event results are announced.
+- Extension, ExtensionObject, and ExtensionsManager describe how native and script extensions are loaded and managed.
 
 The system is thread-sensitive. Most core operations must run on the main core thread. Facade methods often check the thread and, if needed, enqueue work to be processed by the main event loop.
 
