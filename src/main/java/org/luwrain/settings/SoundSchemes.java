@@ -52,7 +52,7 @@ final class SoundSchemes extends ListArea<SoundSchemes.Item> implements SectionA
 	requireNonNull(luwrain, "luwrain can't be null");
 	final List<Item> items = new ArrayList<>();
 	final List<Path> dirs = new ArrayList<>();
-        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(luwrain.getFileProperty("luwrain.dir.data").toPath().resolve(SCHEMES_DIR))) {
+        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(Paths.get(luwrain.getDir("~")).resolve(SCHEMES_DIR))) {
 		for (Path p : directoryStream) 
 		    if (Files.isDirectory(p))
 			dirs.add(p);
@@ -66,7 +66,7 @@ final class SoundSchemes extends ListArea<SoundSchemes.Item> implements SectionA
 	{
 	    String title = null;
 	    try {
-		final List<String> lines = Files.readAllLines(p.resolve("TITLE." + luwrain.getProperty("luwrain.lang") + ".txt"));
+		final List<String> lines = Files.readAllLines(p.resolve("TITLE.txt"));
 		if (!lines.isEmpty())
 		    title = lines.get(0);
 	    }

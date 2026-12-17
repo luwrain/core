@@ -174,7 +174,7 @@ public final class Popups
 			    {
 				if (text().isEmpty())
 				    return false;
-				final File file = FileUtils.ifNotAbsolute(luwrain.getFileProperty("luwrain.dir.userhome"), text());
+				final File file = FileUtils.ifNotAbsolute(new File(luwrain.getDir("~")), text());
 				if (file.exists())
 				{
 				    if (file.isDirectory())
@@ -197,7 +197,7 @@ public final class Popups
 		    {
 		    case AreaQuery.UNIREF_AREA:
 			{
-			    final File f = FileUtils.ifNotAbsolute(luwrain.getFileProperty("luwrain.dir.userhome"), text);
+			    final File f = FileUtils.ifNotAbsolute(new File(luwrain.getDir("~")), text);
 			    if (f.getAbsolutePath().isEmpty())
 				return false;
 			    ((UniRefAreaQuery)query).answer("file:" + f.getAbsolutePath());

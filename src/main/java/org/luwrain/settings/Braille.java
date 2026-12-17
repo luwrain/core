@@ -49,17 +49,17 @@ final class Braille extends FormArea implements SectionArea
 
     private void fillForm()
     {
-	final boolean activated = luwrain.getProperty("luwrain.braille.active").equals("1");
+	final boolean activated = false; //FIXME:luwrain.getProperty("luwrain.braille.active").equals("1");
 	addCheckbox("enabled", "Включена поддержка брайля:", settings.getEnabled(false));
 	addStatic("activated", "Активировано:" + (activated?"Да":"Нет"));
 	if (activated)
 	{
-	    addStatic("driver", "Драйвер:" + luwrain.getProperty("luwrain.braille.driver"));
-	    addStatic("display-width", "Ширина дисплея:" + luwrain.getProperty("luwrain.braille.displaywidth"));
-	    addStatic("display-height", "Высота дисплея:" + luwrain.getProperty("luwrain.braille.displayheight"));
+	    addStatic("driver", "Драйвер:"); //FIXME:  + luwrain.getProperty("luwrain.braille.driver"));
+	    //	    addStatic("display-width", "Ширина дисплея:" + luwrain.getProperty("luwrain.braille.displaywidth"));
+	    //	    addStatic("display-height", "Высота дисплея:" + luwrain.getProperty("luwrain.braille.displayheight"));
 	} else
 	{
-	    final String error = luwrain.getProperty("luwrain.braille.error");
+	    final String error = ""; //FIXME:luwrain.getProperty("luwrain.braille.error");
 	    if (!error.isEmpty())
 		addStatic("error", "Текст ошибки:" + error);
 	}

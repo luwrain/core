@@ -31,7 +31,7 @@ public final class App extends AppBase<Strings> implements MonoApp
 		}).toList());
 	this.mainLayout = new MainLayout(this);
 	this.commands = new ConsoleCommand[]{
-	    new Commands.Prop(getLuwrain()),
+	    //	    new Commands.Prop(getLuwrain()),
 	};
 	setAppName(getStrings().appName());
 	return mainLayout.getAreaLayout();

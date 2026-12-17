@@ -25,6 +25,7 @@ final class HardwareCpuMem extends SimpleArea implements SectionArea
 
     private void fillData()
     {
+	/* FIXME:
 	update((lines)->{
 	int i = 0;
 	while(true)
@@ -40,6 +41,7 @@ final class HardwareCpuMem extends SimpleArea implements SectionArea
 	lines.add("Объём оперативной памяти (МБ): " + luwrain.getProperty("luwrain.hardware.ramsizemb"));
 	lines.add("");
 	    });
+	*/
     }
 
     @Override public boolean onInputEvent(InputEvent event)

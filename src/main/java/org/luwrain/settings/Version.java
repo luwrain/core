@@ -27,7 +27,7 @@ final class Version extends SimpleArea implements SectionArea
     {
 	Runtime.getRuntime().gc();
 	final long memUsedBytes = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-	final String luwrainVersion = luwrain.i18n().getStaticStr("CpVersionLuwrain") + " " + luwrain.getProperty("luwrain.version") + " (" + System.getProperty("sun.arch.data.model") + " " + luwrain.i18n().getStaticStr("CpVersionLuwrainBits") + ")";
+	final String luwrainVersion = luwrain.i18n().getStaticStr("CpVersionLuwrain") + " " + "luwrain.version" + " (" + System.getProperty("sun.arch.data.model") + " " + luwrain.i18n().getStaticStr("CpVersionLuwrainBits") + ")";
 	final String osVersion = luwrain.i18n().getStaticStr("CpVersionOs") + " " + System.getProperty("os.name") + " " + System.getProperty("os.version");
 	final String javaVersion = luwrain.i18n().getStaticStr("CpVersionJava") + " " + System.getProperty("java.version") + " (" + System.getProperty("java.vm.vendor") + ")";
 	final String memUsed = luwrain.i18n().getStaticStr("CpVersionMemUsed") + " " + (memUsedBytes / 1048576) + "M";

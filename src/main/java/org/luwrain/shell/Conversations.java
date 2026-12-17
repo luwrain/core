@@ -1,18 +1,5 @@
-/*
-   Copyright 2012-2026 Michael Pozhidaev <msp@luwrain.org>
-
-   This file is part of LUWRAIN.
-
-   LUWRAIN is free software; you can redistribute it and/or
-   modify it under the terms of the GNU General Public
-   License as published by the Free Software Foundation; either
-   version 3 of the License, or (at your option) any later version.
-
-   LUWRAIN is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-   General Public License for more details.
-*/
+// SPDX-License-Identifier: BUSL-1.1
+// Copyright 2012-2026 Michael Pozhidaev <msp@luwrain.org>
 
 package org.luwrain.shell;
 
@@ -52,7 +39,7 @@ public final class Conversations
 			    {
 				if (text().isEmpty())
 				    return false;
-				final File file = FileUtils.ifNotAbsolute(luwrain.getFileProperty("luwrain.dir.userhome"), text());
+				final File file = FileUtils.ifNotAbsolute(new File(luwrain.getDir("~")), text());
 				if (file.exists())
 				{
 				    if (file.isDirectory())
@@ -75,7 +62,7 @@ public final class Conversations
 		    {
 		    case AreaQuery.UNIREF_AREA:
 			{
-			    final File f = FileUtils.ifNotAbsolute(luwrain.getFileProperty("luwrain.dir.userhome"), text);
+			    final File f = FileUtils.ifNotAbsolute(new File(luwrain.getDir("~")), text);
 			    if (f.getAbsolutePath().isEmpty())
 				return false;
 			    ((UniRefAreaQuery)query).answer("file:" + f.getAbsolutePath());

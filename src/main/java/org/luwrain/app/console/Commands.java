@@ -13,7 +13,8 @@ final class Commands
 {
     static private final Logger LOG = LogManager.getLogger();
 
-    
+
+    /*
     static final class Prop implements ConsoleCommand
     {
 	private final Luwrain luwrain;
@@ -51,4 +52,5 @@ final class Commands
 	    return true;
 	}
     }
+    */
 }

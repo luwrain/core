@@ -85,7 +85,7 @@ final class SoundsList extends ListArea<SoundsList.Item> implements SectionArea,
 	final File file = Popups.existingFile(luwrain, luwrain.i18n().getStaticStr("CpSoundsListChangePopupName"));
 	if (file == null || file.isDirectory())
 	    return true;
-	final String soundsDirPath = luwrain.getFileProperty("luwrain.dir.sounds").getAbsolutePath();
+	final String soundsDirPath = new File(luwrain.getDir("~")).getAbsolutePath();
 	final String path = file.getAbsolutePath();
 	final String res;
 	if (soundsDirPath.length() + 1 < path.length() && path.startsWith(soundsDirPath))

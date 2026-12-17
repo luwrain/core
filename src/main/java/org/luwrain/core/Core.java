@@ -6,6 +6,7 @@ package org.luwrain.core;
 import java.util.*;
 import java.util.concurrent.atomic.*;
 import java.io.*;
+import org.apache.logging.log4j.*;
 
 import org.luwrain.core.events.*;
 import org.luwrain.io.json.*;
@@ -17,6 +18,8 @@ import static java.util.Objects.*;
 
 final class Core extends EventDispatching
 {
+    static private final Logger log = LogManager.getLogger();
+    
     private final ClassLoader classLoader;
     final OperatingSystem os;
     final Interaction interaction;
@@ -133,7 +136,7 @@ final class Core extends EventDispatching
 	    }
 	    catch(ExtensionException e)
 	    {
-		LOGGER.error("unable to load script " + f.toString(), e);
+		log.error("unable to load script " + f.toString(), e);
 	    }
 	initI18n();
 	speech.init();
@@ -196,11 +199,11 @@ final class Core extends EventDispatching
 	    //FIXME:
 	    for(UniRefProc p: e.ext.getUniRefProcs(e.luwrain))
 		if (!uniRefProcs.add(luwrain, p))
-		    LOGGER.warn("the uniRefProc '" + p.getUniRefType() + "' of extension " + e.getClass().getName() + " has been refused by the uniRefProcs manager to be registered");
+		    log.warn("the uniRefProc '" + p.getUniRefType() + "' of extension " + e.getClass().getName() + " has been refused by the uniRefProcs manager to be registered");
 	    //FIXME:
 	    for(Command c: e.ext.getCommands(e.luwrain))
 		if (!commands.add(luwrain, c))
-		    LOGGER.warn("command '" + c.getName() + "' of extension " + e.getClass().getName() + " has been refused by the commands manager to be registered");
+		    log.warn("command '" + c.getName() + "' of extension " + e.getClass().getName() + " has been refused by the commands manager to be registered");
 	}
     }
 
@@ -212,11 +215,11 @@ final class Core extends EventDispatching
 	    }
 	    catch (Exception ex)
 	    {
-		LOGGER.error("extension " + e.getClass().getName() + " thrown an exception on i18n", ex);
+		log.error("extension " + e.getClass().getName() + " thrown an exception on i18n", ex);
 	    }
 	if (!i18n.selectLang(lang))
 	{
-	    LOGGER.fatal("unable to choose matching language for i18n, requested language is '" + lang + "'");
+	    log.fatal("unable to choose matching language for i18n, requested language is '" + lang + "'");
 	    return;
 	}
     }
@@ -228,21 +231,21 @@ final class Core extends EventDispatching
 	    factories.add(f);
 	if (factories.isEmpty())
 	{
-	    LOGGER.warn("No loaded player factories, no player");
+	    log.warn("No loaded player factories, no player");
 	    player = null;
 	    return;
 	}
-	LOGGER.trace("Loaded player factory class is " + factories.get(0).getClass().getName());
+	log.trace("Loaded player factory class is " + factories.get(0).getClass().getName());
 	try {
 	    final var params = new org.luwrain.player.Factory.Params();
 	    params.luwrain = luwrain;
 	    player = factories.get(0).newPlayer(params);
 	    if (player == null)
 	    {
-		LOGGER.error("Player factory of the class " + factories.get(0).getClass().getName() + " has returned null, no player");
+		log.error("Player factory of the class " + factories.get(0).getClass().getName() + " has returned null, no player");
 		return;
 	    }
-	    LOGGER.info("Loaded player class is " + player.getClass().getName());
+	    log.info("Loaded player class is " + player.getClass().getName());
 	    /*
 	    for (PropertiesProvider p: props.getBasicProviders())
 		if (p instanceof org.luwrain.core.properties.Player)
@@ -254,7 +257,7 @@ final class Core extends EventDispatching
 	}
 	catch(Throwable ex)
 	{
-	    LOGGER.error("Unable to load the player implementation", ex);
+	    log.error("Unable to load the player implementation", ex);
 	    player = null;
 	    return;
 	}
@@ -268,11 +271,11 @@ final class Core extends EventDispatching
 	if (desktops.isEmpty())
 	    throw new RuntimeException("No desktop providers");
 	desktop = desktops.get(0);
-	LOGGER.trace("Loaded desktop class is " + desktop.getClass().getName());
+	log.trace("Loaded desktop class is " + desktop.getClass().getName());
 	final var initRes = desktop.onLaunchApp(interfaces.requestNew(desktop));
 	if (!initRes.isOk())
 	{
-	    LOGGER.error("Unable to init the desktop app: " + initRes.toString());
+	    log.error("Unable to init the desktop app: " + initRes.toString());
 	    throw new RuntimeException("Unable to init the desktop app of the class " + desktop.getClass().getName());
 	}
 	apps.setDesktopApp(desktop);
@@ -288,10 +291,10 @@ final class Core extends EventDispatching
     {
 	notEmpty(shortcutName, "shortcutName");
 	notNullItems(args, "args");
-	LOGGER.debug("launching the app '" + shortcutName + "' with " + args.length + " argument(s)");
+	log.debug("launching the app '" + shortcutName + "' with " + args.length + " argument(s)");
 	mainCoreThreadOnly();
 	for(int i = 0;i < args.length;++i)
-	    LOGGER.debug("args[" + i + "]: " + args[i]);
+	    log.debug("args[" + i + "]: " + args[i]);
 	final Shortcut shortcut = objRegistry.getShortcut(shortcutName);
 	if (shortcut == null)
 	{
@@ -361,13 +364,13 @@ final class Core extends EventDispatching
 	    }
 	    catch (OutOfMemoryError e)
 	    {
-		LOGGER.error("no enough memory to launch the app of the class " + app.getClass().getName());
+		log.error("no enough memory to launch the app of the class " + app.getClass().getName());
 		message(i18n.getStaticStr("AppLaunchNoEnoughMemory"), Luwrain.MessageType.ERROR);
 		return;
 	    }
 	    catch (Throwable e)
 	    {
-		LOGGER.error("application " + app.getClass().getName() + " has thrown an exception on onLaunch()", e);
+		log.error("application " + app.getClass().getName() + " has thrown an exception on onLaunch()", e);
 		launchAppCrash(new org.luwrain.app.crash.App(e, app, null));
 		return;
 	    }
@@ -454,7 +457,7 @@ final class Core extends EventDispatching
 	}
 	catch(Throwable e)
 	{
-	    LOGGER.error("closing the app " + app.getClass().getName(), e);
+	    log.error("closing the app " + app.getClass().getName(), e);
 	}
 	apps.removeApp(app);
 	interfaces.release(instance);
@@ -482,7 +485,7 @@ final class Core extends EventDispatching
 	final Application app = interfaces.findApp(instance);
 	if (app == null)
 	{
-	    LOGGER.warn("trying to update area layout with the unknown app instance");
+	    log.warn("trying to update area layout with the unknown app instance");
 	    return;
 	}
 	apps.updateAppAreaLayout(app);
