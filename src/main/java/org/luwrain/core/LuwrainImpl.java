@@ -795,7 +795,9 @@ final class LuwrainImpl implements Luwrain
 
     @Override public boolean runWorker(String workerName)
     {
-	NullCheck.notEmpty(workerName, "workerName");
+	requireNonNull(workerName, "workerName can't be null");
+	if (workerName.isBlank())
+	    throw new IllegalArgumentException("workerName can't be blank");
 	core.mainCoreThreadOnly();
 	return core.workers.runExplicitly(workerName);
     }

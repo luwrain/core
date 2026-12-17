@@ -101,7 +101,7 @@ public final class ExtensionsManager implements AutoCloseable
 	    }
 	    catch (Throwable ex)
 	    {
-		log.error(ex);
+		log.error("Unable to properly close {} extension", e.ext.getClass().getName(), ex);
 	    }
 	    interfaces.release(e.luwrain);
 	}

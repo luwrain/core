@@ -31,7 +31,7 @@ final class WorkersTracking
 		return false;
 	    }
 	    e.task = new FutureTask<>(e.worker, null);
-	    e.task.run();
+				new Thread(() -> e.task.run(), "Worker " + e.name).start();
 	}
 	return true;
     }
@@ -69,7 +69,7 @@ period =     e.worker.getLaunchPeriod();
 			    if (counter >= delay && (counter - delay) % period == 0)
 			    {
 				e.task = new FutureTask<>(e.worker, null);
-				e.task.run();
+				new Thread(() -> e.task.run(), "Worker " + e.name).start();
 			    }
 			}
 		    } //for(entries);
@@ -82,7 +82,7 @@ period =     e.worker.getLaunchPeriod();
 		    }
 		    ++counter;
 		}
-		log.trace("Finishing workers");
+		log.trace("Workers thread finished");
 	}, "luwrain.workers").start();
     }
 
