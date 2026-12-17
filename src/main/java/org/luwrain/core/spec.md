@@ -33,6 +33,13 @@ This document describes the logic found in the following files:
 
 Only these files were read when this specification was written. References to other types are mentioned only as they appear in the read files.
 
+## Deprecated approaches
+
+The following legacy approaches are deprecated and must not be used in new code:
+
+- `Luwrain.getProperty(String)` and `Luwrain.getFileProperty(String)` have been removed. Property lookup is now handled by dedicated methods such as `Luwrain.getPath(String)` for well-known paths and `Luwrain.getString(String)` for well-known strings. The `PropertiesBase` interface is retained only as a compatibility marker for `OperatingSystem.init(PropertiesBase)`.
+- The custom logging helpers previously declared in `Base` have been removed. All core logging must now use log4j through a class-local `Logger` obtained from `LogManager.getLogger()`.
+
 ## Area
 
 Area is the fundamental entity of the LUWRAIN interface. It represents any interactive working object, such as editable text, a table, a tree view, or a form.
@@ -311,7 +318,7 @@ Notable behavior:
 - getActiveAreaText gets the active Area and asks AreaText for the requested text.
 - getActiveAreaAttr handles DIRECTORY, UNIREF, UNIREF_UNDER_HOT_POINT, URL, and URL_UNDER_HOT_POINT by creating the appropriate query and asking the active Area.
 - announcement builds a map of arguments and runs the ANNOUNCEMENT hook chain safely on the UI thread.
-- getAppDataDir resolves the application data directory under luwrain.dir.appdata and creates it.
+- getAppDataDir resolves the application data directory under the user data directory and creates it.
 - getPath supports "~", PATH_SYS_DATA_DIR, PATH_SYS_JS_DIR, and paths starting with "var:" or "VAR:".
 - getString supports strings starting with "static:" or "STATIC:" by returning the corresponding static i18n string.
 - onAreaNewHotPoint, onAreaNewContent, onAreaNewName, and onAreaNewBackgroundSound find the effective front Area for this Luwrain instance and request the window manager to redraw it or update its background sound.
@@ -322,7 +329,7 @@ Notable behavior:
 - setActiveArea finds the Application for this Luwrain instance, sets the active Area for that Application, and requests a new Area layout.
 - openUrl runs the URL_OPEN hook chain.
 - runUiSafely executes the runnable directly when already on the main core thread, otherwise it enqueues a runnable event.
-- runLaterSync enqueues a callable event, waits for it to be processed, and returns its result.
+- runLaterSync enqueues a callable event, waits for it to be processed, and returns its result. It must not be called from the main core thread.
 - callUiSafely calls the callable directly when on the main core thread, otherwise delegates to runLaterSync.
 - executeBkg runs the runnable in a new thread and calls crash if an exception occurs.
 - registerExtObj is allowed only for privileged interfaces, meaning the current instance must be the core system object.
@@ -377,7 +384,6 @@ Base also provides:
 - getInstalledPacksDirs
 - unloadDynamicExtension
 - unsafeOperation and unsafeAreaOperation
-- fatal, error, warn, info, and debug logging helpers
 - MainStopCondition and PopupStopCondition
 
 MainStopCondition is a simple stop condition that stays active until stop is called.
