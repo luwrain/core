@@ -8,14 +8,17 @@ import java.util.concurrent.atomic.*;
 import org.apache.logging.log4j.*;
 
 import org.luwrain.core.*;
+import org.luwrain.core.queries.*;
 import org.luwrain.core.events.*;
 import org.luwrain.controls.*;
+import org.luwrain.ai.*;
 import org.luwrain.script.core.*;
 import org.luwrain.script.controls.*;
 
 import static org.luwrain.core.NullCheck.*;
 
 import static java.util.Objects.*;
+import static java.util.stream.Collectors.*;
 import static org.luwrain.script.Hooks.*;
 
 public class EditArea extends NavigationArea
@@ -72,13 +75,14 @@ public interface Appearance extends MultilineEdit.Appearance
 		);
 	}
 
-	public ControlContext context = null;
-	public Appearance appearance = null;
+	public ControlContext context;
+	public Appearance appearance;
 	public String name = "";
-	public MutableMarkedLines content = null;
-	public List<ChangeListener> changeListeners = null;
-		public List<InputEventListener> inputEventListeners = null;
-	public EditFactory editFactory = null;
+	public MutableMarkedLines content;
+	public List<ChangeListener> changeListeners;
+		public List<InputEventListener> inputEventListeners;
+	public EditFactory editFactory;
+	public EditAreaAiOperations aiOperations;
     }
 
     protected final MutableMarkedLines content;
@@ -88,6 +92,7 @@ public interface Appearance extends MultilineEdit.Appearance
     protected final List<ChangeListener> changeListeners = new ArrayList<>();
     protected final MultilineEdit edit;
     protected final List<InputEventListener> inputEventListeners;
+    protected final EditAreaAiOperations aiOperations;
 
     public EditArea(Params params)
     {
@@ -105,6 +110,7 @@ public interface Appearance extends MultilineEdit.Appearance
 	if (params.inputEventListeners != null)
 	    this.inputEventListeners = new ArrayList<>(params.inputEventListeners); else
 	    this.inputEventListeners = new ArrayList<>();
+	this.aiOperations = params.aiOperations;
     }
 
 public void setChangeListeners(List<ChangeListener> listeners)
@@ -190,13 +196,8 @@ this.changeListeners.addAll(listeners);
 
         public String getText(String lineSeparator)
     {
-	if (content.getLineCount() == 0)
-	    return "";
-	final StringBuilder b = new StringBuilder();
-	b.append(content.getLine(0));
-	for(int i = 1;i < content.getLineCount();i++)
-	    b.append(lineSeparator).append(content.getLine(i));
-	return new String(b);
+	requireNonNull(lineSeparator, "lineSeparator");
+	return content.getLines().stream().collect(joining(lineSeparator));
     }
 
     public void setText(String[] lines)
@@ -243,14 +244,8 @@ return true;
 	requireNonNull(event, "event can't be null");
 	if (inputEventListeners != null)
 	    for(InputEventListener l: inputEventListeners)
-	    {
-		log.debug("Running edit input event listener");
 		if (l.onEditAreaInputEvent(this, event))
-		{
-		    log.debug("true result");
 		    return true;
-		}
-	    }
 	if (edit.onInputEvent(event))
 	{
 	    if (translator.commit())
@@ -265,7 +260,7 @@ return true;
 
     @Override public boolean onSystemEvent(SystemEvent event)
     {
-	NullCheck.notNull(event, "event");
+	requireNonNull(event, "event can't be null");
 	if (edit.onSystemEvent(event))
 	{
 	    if (translator.commit())
@@ -281,6 +276,18 @@ return true;
     @Override public boolean onAreaQuery(AreaQuery query)
     {
 	requireNonNull(query, "query can't be null");
+	switch(query.getQueryCode())
+	{
+	case AreaQuery.AI_OPERATIONS:
+	    if (aiOperations == null)
+		return false;
+	    if (query instanceof AiOperationsQuery aiOperationsQuery)
+	    {
+		aiOperationsQuery.response(aiOperations);
+		return true;
+	    }
+	    return false;
+	}
 	if (edit.onAreaQuery(query))
 	    return true;
 	return super.onAreaQuery(query);
