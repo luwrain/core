@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: BUSL-1.1
 // Copyright 2012-2026 Michael Pozhidaev <msp@luwrain.org>
 
-package org.luwrain.core;
+package org.luwrain.app.base;
 
+import org.luwrain.core.*;
 import static java.util.Objects.*;
 
 public class AreaLayoutHelper
