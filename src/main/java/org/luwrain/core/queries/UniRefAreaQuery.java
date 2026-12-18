@@ -17,9 +17,9 @@ public final class UniRefAreaQuery extends AreaQuery
     public void answer(String uniRef)
     {
 	NullCheck.notEmpty(uniRef, "uniRef");
-	secondAnswerCheck();
+	secondResponseCheck();
 	this.uniRef = uniRef;
-answerTaken();
+responseTaken();
     }
 
     @Override public String getAnswer()

@@ -18,9 +18,9 @@ public final class BeginListeningQuery extends AreaQuery
     public void answer(Answer answer)
     {
 	requireNonNull(answer, "answer can't be null");
-	secondAnswerCheck();
+	secondResponseCheck();
 	this.answer = answer;
-	answerTaken();
+	responseTaken();
     }
 
     @Override public Answer getAnswer()

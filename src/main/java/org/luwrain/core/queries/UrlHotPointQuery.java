@@ -17,9 +17,9 @@ public final class UrlHotPointQuery extends AreaQuery
     public void answer(String url)
     {
 	NullCheck.notEmpty(url, "url");
-	secondAnswerCheck();
+	secondResponseCheck();
 	this.url = url;
-answerTaken();
+responseTaken();
     }
 
     @Override public String getAnswer()

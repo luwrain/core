@@ -86,7 +86,7 @@ for(int i = 1;i <= 3;++i)
 	{
 	    final BeginListeningQuery query = new BeginListeningQuery();
 	    assertTrue(area.onAreaQuery(query));
-	    assertTrue(query.hasAnswer());
+	    assertTrue(query.hasResponse());
 	    assertTrue(query.getAnswer().getText().equals("0123456789".substring(i)));
 	    assertTrue(area.onInputEvent(new InputEvent(InputEvent.Special.ARROW_RIGHT)));
 	}
@@ -96,7 +96,7 @@ for(int i = 1;i <= 3;++i)
 	{
 	    final BeginListeningQuery query = new BeginListeningQuery();
 	    assertTrue(area.onAreaQuery(query));
-	    assertTrue(query.hasAnswer());
+	    assertTrue(query.hasResponse());
 	    assertTrue(query.getAnswer().getText().equals("9876543210".substring(i)));
 	    assertTrue(area.onInputEvent(new InputEvent(InputEvent.Special.ARROW_RIGHT)));
 	}

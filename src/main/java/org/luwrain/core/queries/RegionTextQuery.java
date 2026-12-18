@@ -15,12 +15,12 @@ public final class RegionTextQuery extends AreaQuery
 	super(REGION_TEXT);
     }
 
-    public void answer(String text)
+    public void response(String text)
     {
 	requireNonNull(text, "text can't be null");
-	secondAnswerCheck();
+	secondResponseCheck();
 	this.regionText = text;
-answerTaken();
+responseTaken();
     }
 
     @Override public String getAnswer()

@@ -71,7 +71,7 @@ public class RegionTextQueryTranslator
 	    final String text = provider.onRegionTextQuery(-1, -1, hotPointX, hotPointY);
 if (text == null)
     return false;
-query.answer(text);
+query.response(text);
 return true;
 	}
 	final int x1;
@@ -113,7 +113,7 @@ return true;
 	final String text = provider.onRegionTextQuery(x1, y1, x2, y2);
 if (text == null)
     return false;
-query.answer(text);
+query.response(text);
 return true;
     }
 }

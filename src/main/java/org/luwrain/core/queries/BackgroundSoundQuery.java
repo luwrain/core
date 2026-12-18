@@ -21,9 +21,9 @@ public final class BackgroundSoundQuery extends AreaQuery
     public void answer(Answer answer)
     {
 	requireNonNull(answer, "answer can't be null");
-	secondAnswerCheck();
+	secondResponseCheck();
 	this.answer = answer;
-	answerTaken();
+	responseTaken();
     }
 
     public Answer getAnswer()

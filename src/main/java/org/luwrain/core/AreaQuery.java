@@ -15,9 +15,10 @@ abstract public class AreaQuery extends Event
     static public final int BEGIN_LISTENING = 6;
     static public final int BACKGROUND_SOUND = 7;;
     static public final int REGION_TEXT = 8;;
+        static public final int AI_OPERATIONS = 9;;
 
     private final int code;
-    private boolean hasAnswer = false;
+    private boolean hasResponse = false;
 
     public AreaQuery(int code)
     {
@@ -32,26 +33,26 @@ abstract public class AreaQuery extends Event
 
     abstract public Object getAnswer();
 
-    public boolean hasAnswer()
+    public boolean hasResponse()
     {
-	return hasAnswer;
+	return hasResponse;
     }
 
-    protected void answerTaken()
+    protected void responseTaken()
     {
-	hasAnswer = true;
+ hasResponse = true;
     }
 
-    protected void secondAnswerCheck()
+    protected void secondResponseCheck()
     {
-	if (hasAnswer())
-	    throw new IllegalArgumentException("Answer may not be made twice");
+	if (hasResponse())
+	    throw new IllegalStateException("Response cannot be set twice");
     } 
 
     static public boolean ask(Area area, AreaQuery query)
     {
 	requireNonNull(area, "area can't be null");
 	requireNonNull(query, "query can't be null");
-	return area.onAreaQuery(query) && query.hasAnswer();
+	return area.onAreaQuery(query) && query.hasResponse();
     }
 }

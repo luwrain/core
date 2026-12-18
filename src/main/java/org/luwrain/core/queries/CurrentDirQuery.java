@@ -19,11 +19,11 @@ public final class CurrentDirQuery extends AreaQuery
     public void answer(String currentDir)
     {
 	NullCheck.notEmpty(currentDir, "currentDir");
-	secondAnswerCheck();
+	secondResponseCheck();
 	if (!Paths.get(currentDir).isAbsolute())
 	    throw new IllegalArgumentException("currentDir must be absolute");
 	this.answer = currentDir;
-answerTaken();
+responseTaken();
     }
 
     public String getAnswer()

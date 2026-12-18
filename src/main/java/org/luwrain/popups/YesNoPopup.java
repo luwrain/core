@@ -130,7 +130,7 @@ public class YesNoPopup implements Popup, PopupClosingTranslator.Provider
 	    if (!(query instanceof RegionTextQuery))
 		return false;
 	    final RegionTextQuery regionTextQuery = (RegionTextQuery)query;
-	    regionTextQuery.answer(text);
+	    regionTextQuery.response(text);
 	    return true;
 	    }
 	default:
