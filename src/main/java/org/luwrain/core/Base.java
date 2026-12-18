@@ -13,7 +13,7 @@ import static org.luwrain.core.NullCheck.*;
 
 abstract class Base implements EventConsumer
 {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger log = LogManager.getLogger();
 
     static final String
 	LOG_COMPONENT = "core",
@@ -97,7 +97,7 @@ abstract class Base implements EventConsumer
 	    }
 	    catch(Throwable e)
 	    {
-		LOGGER.error("event processing failure", e);
+		log.error("event processing failure", e);
 	    }
 	}
     }
@@ -133,10 +133,10 @@ abstract class Base implements EventConsumer
 	final long maxMemory = runtime.maxMemory();
 	final long allocatedMemory = runtime.totalMemory();
 	final long freeMemory = runtime.freeMemory();
-	LOGGER.debug("Memory usage information:");
-	LOGGER.debug("free memory: " + format.format(freeMemory / 1048576) + "M");
-	LOGGER.debug("allocated memory: " + format.format(allocatedMemory / 1048576) + "M");
-	LOGGER.debug("max memory: " + format.format(maxMemory / 1048576) + "M");
+	log.debug("Memory usage information:");
+	log.debug("free memory: " + format.format(freeMemory / 1048576) + "M");
+	log.debug("allocated memory: " + format.format(allocatedMemory / 1048576) + "M");
+	log.debug("max memory: " + format.format(maxMemory / 1048576) + "M");
     }
 
     public void setAreaIntroduction()
@@ -227,7 +227,7 @@ abstract class Base implements EventConsumer
 	    //		getObjForEnvironment().crash((Exception)e); else
 	    {
 		luwrain.message(e.getClass().getName() + ":" + e.getMessage(), Luwrain.MessageType.ERROR);
-		LOGGER.error("unexpected exception in apps", e);
+		log.error("Unexpected exception in apps", e);
 	    }
 	}
     }
