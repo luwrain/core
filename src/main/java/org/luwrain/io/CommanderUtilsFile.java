@@ -1,26 +1,12 @@
-/*
-   Copyright 2012-2024 Michael Pozhidaev <msp@luwrain.org>
-
-   This file is part of LUWRAIN.
-
-   LUWRAIN is free software; you can redistribute it and/or
-   modify it under the terms of the GNU General Public
-   License as published by the Free Software Foundation; either
-   version 3 of the License, or (at your option) any later version.
-
-   LUWRAIN is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-   General Public License for more details.
-*/
-
-//LWR_API 1.0
+// SPDX-License-Identifier: BUSL-1.1
+// Copyright 2012-2026 Michael Pozhidaev <msp@luwrain.org>
 
 package org.luwrain.io;
 
 import java.util.*;
 import java.io.*;
 import java.nio.file.*;
+import org.apache.logging.log4j.*;
 
 import org.luwrain.core.*;
 import org.luwrain.controls.*;
@@ -28,7 +14,7 @@ import org.luwrain.controls.CommanderArea.EntryType;
 
 public final class CommanderUtilsFile
 {
-    static private final String LOG_COMPONENT = "core";
+    static private final Logger log = LogManager.getLogger();
 
     static public class Model implements CommanderArea.Model<java.io.File>
     {
@@ -62,7 +48,7 @@ public final class CommanderUtilsFile
 	    }
 	    catch(Throwable e)
 	    {
-		Log.error(LOG_COMPONENT, "unable to get children of " + entry + ":" + e.getClass().getName() + ":" + e.getMessage());
+		log.error("unable to get children of {}", entry, e);
 		return null;
 	    }
 	}

@@ -6,6 +6,7 @@ package org.luwrain.settings;
 import java.util.*;
 import java.io.IOException;
 import java.nio.file.*;
+import org.apache.logging.log4j.*;
 
 import org.luwrain.core.*;
 import org.luwrain.core.events.*;
@@ -16,6 +17,7 @@ import static java.util.Objects.*;
 
 final class SoundSchemes extends ListArea<SoundSchemes.Item> implements SectionArea
 {
+    static private final Logger log = LogManager.getLogger();
     static private final String SCHEMES_DIR = "sounds/schemes";
 
     private ControlPanel controlPanel;
@@ -72,7 +74,7 @@ final class SoundSchemes extends ListArea<SoundSchemes.Item> implements SectionA
 	    }
 	    catch(Exception e)
 	    {
-		Log.warning("control-panel", "unable to read title of the sound scheme in " + p.toString());
+		log.warn("Unable to read title of the sound scheme in {}", p.toString());
 		e.printStackTrace();
 		continue;
 	    }

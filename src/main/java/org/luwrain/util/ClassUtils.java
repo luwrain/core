@@ -3,11 +3,12 @@
 
 package org.luwrain.util;
 
+import org.apache.logging.log4j.*;
 import org.luwrain.core.*;
 
 public final class ClassUtils
 {
-    static private final String LOG_COMPONENT = "core";
+    static private final Logger log = LogManager.getLogger();
 
     /**
      * Creates new instance of the requested class and ensures that
@@ -29,14 +30,14 @@ public final class ClassUtils
 	}
 	catch (Throwable e)
 	{
-	    Log.error(LOG_COMPONENT, "unable to create an instance of the class " + className + ":" + e.getClass().getName() + ": " + e.getMessage());
+	    log.error("Unable to create an instance of the class {}", className, e);
 	    return null;
 	}
 	if (ensureInstanceOf == null)
 	    return obj;
 	if (!ensureInstanceOf.isInstance(obj))
 	{
-	    Log.error(LOG_COMPONENT, "the newly created instance of the class " + className + " is not an instance of " + ensureInstanceOf.getName());
+	    log.error("The newly created instance of the class {} is not an instance of {}", className, ensureInstanceOf.getName());
 	    return null;
 	}
 	return obj;

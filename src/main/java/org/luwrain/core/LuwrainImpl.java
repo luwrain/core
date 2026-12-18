@@ -66,6 +66,10 @@ final class LuwrainImpl implements Luwrain
 
 	if (type.equals("~"))
 	    return core.conf.getUserHomeDir().getAbsolutePath();
+	if (type.equalsIgnoreCase("data"))
+	    	    return core.conf.getDataDir().getAbsolutePath();
+		if (type.equalsIgnoreCase("sounds"))
+	    	    return core.conf.getSoundsDir().getAbsolutePath();
 	if (!type.startsWith("var:"))
 	    return null;
 	final Path res = core.conf.getUserVarDir().toPath().resolve(type.substring(4));

@@ -13,7 +13,7 @@ import org.luwrain.speech.Channel;
 
 /**
  * The main facade for applications and extensions running inside the
- * LUWRAIN environment.
+ * LUWRAIN platform.
  * <p>
  * Most operations are delegated to the LUWRAIN core. The core guarantees
  * that all calls are thread-safe and that access control rules are

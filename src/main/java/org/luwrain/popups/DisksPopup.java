@@ -5,6 +5,7 @@ package org.luwrain.popups;
 
 import java.util.*;
 import java.io.*;
+import org.apache.logging.log4j.*;
 
 import org.luwrain.core.*;
 import org.luwrain.core.events.*;
@@ -16,8 +17,9 @@ import static org.luwrain.core.DefaultEventResponse.*;
 
 public class DisksPopup extends ListPopupBase<DisksPopup.Disk>
 {
+    static private final Logger log = LogManager.getLogger();
+
     static private final String
-	LOG_COMPONENT = Popups.LOG_COMPONENT,
 	PROP_FACTORY_CLASS = "luwrain.class.diskspopupfactory";
 
     public enum Flags {READ_ONLY};
@@ -93,7 +95,7 @@ return false;
 	}
 	catch(Throwable e)
 	{
-	    Log.error(LOG_COMPONENT, "unable to deactivate a disk: " + e.getClass().getName() + ": " + e.getMessage());
+	    log.error("Unable to deactivate the disk", e);
 	    luwrain.message("Устройство не может быть отключено", Luwrain.MessageType.ERROR);
 	}
 	return true;
@@ -120,7 +122,7 @@ else refresh();
 	}
 	catch(Throwable e)
 	{
-	    Log.error(LOG_COMPONENT, "unable to poweroff a disk: " + e.getClass().getName() + ": " + e.getMessage());
+	    log.error("Unable to poweroff the disk", e);
 	    luwrain.message("Устройство не может быть остановлено", Luwrain.MessageType.ERROR);
 	}
 	return true;
@@ -138,7 +140,7 @@ else refresh();
 	}
 	catch(Throwable e)
 	{
-	    Log.error(LOG_COMPONENT, "unable to activate a disk: " + e.getClass().getName() + ": " + e.getMessage());
+	    log.error("Unable to activate the disk", e);
 	    luwrain.message("Устройство не может быть подключено", Luwrain.MessageType.ERROR);//FIXME:
 	    return false;
 	}
@@ -176,13 +178,13 @@ else refresh();
 	final Factory factory = (Factory)luwrain.createInstance(Factory.class);
 	if (factory  == null)
 	{
-	    Log.error(LOG_COMPONENT, "no disks popup factory");
+	    log.error("No disks popup factory");
 	    return new Disk[0];
 	}
 	final Disks disks = factory.newDisks(luwrain);
 	if (disks == null)
 	{
-	    Log.debug(LOG_COMPONENT, "the disks factory object gives a null pointer");
+	    log.trace("The disks factory object gives a null pointer");
 	    return new Disk[0];
 	}
 	return disks.getDisks(EnumSet.noneOf(Flags.class));
