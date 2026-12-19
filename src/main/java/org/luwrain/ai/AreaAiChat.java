@@ -5,6 +5,14 @@ package org.luwrain.ai;
 
 import java.util.*;
 
+import dev.langchain4j.data.message.*;
+import dev.langchain4j.memory.*;
+import dev.langchain4j.memory.chat.*;
+import dev.langchain4j.model.chat.*;
+import dev.langchain4j.model.openai.*;
+import dev.langchain4j.service.*;
+    
+
 import org.luwrain.core.*;
 import org.luwrain.controls.*;
 
@@ -14,37 +22,60 @@ import static java.util.Objects.*;
  * A console area for AI chat: a scrollable list of chat entries
  * with an editable input line.
  */
-public class AreaAiChat extends ConsoleArea<AreaAiChat.Entry>
+public class AreaAiChat extends ConsoleArea<ChatMessage> implements ConsoleArea.InputHandler
 {
+                private final ChatMemory chatMemory = MessageWindowChatMemory.withMaxMessages(1000);
+    private final ChatModel model;
+    private final Assistant assistant;
     private final Area area;
     private final Luwrain luwrain;
     private final AreaWrapperFactory.Disabling disabling;
 
-    public AreaAiChat(Area area, Luwrain luwrain, AreaWrapperFactory.Disabling disabling)
+    public AreaAiChat(Area area, Luwrain luwrain,
+		      AreaWrapperFactory.Disabling disabling, org.luwrain.settings.ai.Config config)
     {
-	this(defaultParams(luwrain), area, luwrain, disabling);
+	this(defaultParams(luwrain), area, luwrain, disabling, config);
     }
 
-    public AreaAiChat(Params<Entry> params, Area area, Luwrain luwrain, AreaWrapperFactory.Disabling disabling)
+    public AreaAiChat(Params<ChatMessage> params, Area area, Luwrain luwrain,
+		      AreaWrapperFactory.Disabling disabling, org.luwrain.settings.ai.Config config)
     {
 	super(params);
 	requireNonNull(area, "area can't be null");
 	requireNonNull(disabling, "disabling can't be null");
+	requireNonNull(config, "config can't be null");
 	this.area = area;
 	this.luwrain = requireNonNull(luwrain, "luwrain can't be null");
 	this.disabling = disabling;
+	this.model = OpenAiChatModel.builder()
+	.baseUrl(config.getOpenAiEndpoint())
+	.apiKey(config.getOpenAiApiKey())
+	.modelName(config.getOpenAiModel())
+	.build();
+	this.assistant = AiServices.builder(Assistant.class)
+        .chatModel(model)
+        .chatMemory(chatMemory)
+	.systemMessage(config.getSystemPrompt())
+        .build();
     }
 
-    private static Params<Entry> defaultParams(Luwrain luwrain)
+    private static Params<ChatMessage> defaultParams(Luwrain luwrain)
     {
 	requireNonNull(luwrain, "luwrain can't be null");
-	final Params<Entry> params = new Params<>();
+	final Params<ChatMessage> params = new Params<>();
 	params.context = new DefaultControlContext(luwrain);
 	params.name = "AI Chat";
-	params.model = new ConsoleUtils.ListModel<Entry>(new ArrayList<>());
+	params.model = new ConsoleUtils.ListModel<ChatMessage>(new ArrayList<>());
 	params.appearance = new DefaultAppearance(params.context);
 	return params;
     }
+
+    @Override public InputHandler.Result onConsoleInput(ConsoleArea area,String text)
+    {
+	return InputHandler.Result.OK;
+    }
+
+    
 
     private boolean close()
     {
@@ -54,32 +85,9 @@ public class AreaAiChat extends ConsoleArea<AreaAiChat.Entry>
     }
 
     /**
-     * A single chat entry shown in the console list.
-     */
-    static public final class Entry
-    {
-	private final String text;
-
-	public Entry(String text)
-	{
-	    this.text = requireNonNull(text, "text can't be null");
-	}
-
-	public String getText()
-	{
-	    return text;
-	}
-
-	@Override public String toString()
-	{
-	    return text;
-	}
-    }
-
-    /**
      * Default appearance that shows and announces the entry text.
      */
-    static public final class DefaultAppearance implements Appearance<Entry>
+    static public final class DefaultAppearance implements Appearance<ChatMessage>
     {
 	private final ControlContext context;
 
@@ -88,17 +96,23 @@ public class AreaAiChat extends ConsoleArea<AreaAiChat.Entry>
 	    this.context = requireNonNull(context, "context can't be null");
 	}
 
-	@Override public void announceItem(Entry item)
+	@Override public void announceItem(ChatMessage item)
 	{
 	    requireNonNull(item, "item can't be null");
-	    context.say(item.getText());
+
 	}
 
-	@Override public String getTextAppearance(Entry item)
+	@Override public String getTextAppearance(ChatMessage item)
 	{
 	    requireNonNull(item, "item can't be null");
-	    return item.getText();
+	    return item.toString();
 	}
+    }
+
+    interface Assistant
+    {
+	String chat(
+		    @dev.langchain4j.service.UserMessage String message);
     }
 }
 
