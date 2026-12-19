@@ -212,6 +212,12 @@ public class ConsoleArea<E> extends NavigationArea implements  EmbeddedEditLines
 	this.consoleInputHandler = inputHandler;
     }
 
+    //TODO: Javadoc
+    public Model<E> getConsoleModel()
+    {
+	return consoleModel;
+    }
+
     /**
      * Moves the hot point to the input line at the position immediately after
      * the input prefix.

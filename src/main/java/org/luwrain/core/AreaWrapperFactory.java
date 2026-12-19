@@ -5,10 +5,10 @@ package org.luwrain.core;
 
 public interface AreaWrapperFactory
 {
-    public interface Disabling
+    public interface Cancelling
     {
 	void disableAreaWrapper();
     }
 
-    Area createAreaWrapper(Area areaToWrap, Disabling disabling);
+    Area createAreaWrapper(Area areaToWrap, Cancelling cancelling);
 }

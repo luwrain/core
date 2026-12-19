@@ -14,7 +14,9 @@ import dev.langchain4j.service.*;
     
 
 import org.luwrain.core.*;
+import org.luwrain.core.events.*;
 import org.luwrain.controls.*;
+import org.luwrain.controls.console.*;
 
 import static java.util.Objects.*;
 
@@ -29,24 +31,25 @@ public class AreaAiChat extends ConsoleArea<ChatMessage> implements ConsoleArea.
     private final Assistant assistant;
     private final Area area;
     private final Luwrain luwrain;
-    private final AreaWrapperFactory.Disabling disabling;
+    private final AreaWrapperFactory.Cancelling cancelling;
 
     public AreaAiChat(Area area, Luwrain luwrain,
-		      AreaWrapperFactory.Disabling disabling, org.luwrain.settings.ai.Config config)
+		      AreaWrapperFactory.Cancelling cancelling, org.luwrain.settings.ai.Config config)
     {
-	this(defaultParams(luwrain), area, luwrain, disabling, config);
+	this(defaultParams(luwrain), area, luwrain, cancelling, config);
     }
 
     public AreaAiChat(Params<ChatMessage> params, Area area, Luwrain luwrain,
-		      AreaWrapperFactory.Disabling disabling, org.luwrain.settings.ai.Config config)
+		      AreaWrapperFactory.Cancelling cancelling, org.luwrain.settings.ai.Config config)
     {
 	super(params);
 	requireNonNull(area, "area can't be null");
-	requireNonNull(disabling, "disabling can't be null");
+	requireNonNull(cancelling, "cancelling can't be null");
 	requireNonNull(config, "config can't be null");
 	this.area = area;
 	this.luwrain = requireNonNull(luwrain, "luwrain can't be null");
-	this.disabling = disabling;
+	this.cancelling = cancelling;
+	setConsoleInputHandler(this);
 	this.model = OpenAiChatModel.builder()
 	.baseUrl(config.getOpenAiEndpoint())
 	.apiKey(config.getOpenAiApiKey())
@@ -65,21 +68,43 @@ public class AreaAiChat extends ConsoleArea<ChatMessage> implements ConsoleArea.
 	final Params<ChatMessage> params = new Params<>();
 	params.context = new DefaultControlContext(luwrain);
 	params.name = "AI Chat";
-	params.model = new ConsoleUtils.ListModel<ChatMessage>(new ArrayList<>());
+	params.inputPrefix = "AI>";
+	params.model = new ListModel<ChatMessage>(new ArrayList<>());
 	params.appearance = new DefaultAppearance(params.context);
 	return params;
     }
 
     @Override public InputHandler.Result onConsoleInput(ConsoleArea area,String text)
     {
-	return InputHandler.Result.OK;
+	luwrain.message(assistant.chat(text));
+	updateConsoleItems();
+		return InputHandler.Result.CLEAR_INPUT;
     }
 
-    
+    @Override public boolean onInputEvent(InputEvent event)
+    {
+	requireNonNull(event, "event");
+	if (!event.isModified() && event.isSpecial())
+	    switch(event.getSpecial())
+	    {
+	    case ESCAPE:
+		return close();
+	    default:
+		return super.onInputEvent(event);
+	    }
+	return super.onInputEvent(event);
+    }
+
+    private void updateConsoleItems()
+    {
+	final var l = ((ListModel<ChatMessage>)getConsoleModel()).getSource();
+	l.clear();
+	l.addAll(chatMemory.messages());
+    }
 
     private boolean close()
     {
-	disabling.disableAreaWrapper();
+	cancelling.disableAreaWrapper();
 	luwrain.onNewAreaLayout();
 	return true;
     }

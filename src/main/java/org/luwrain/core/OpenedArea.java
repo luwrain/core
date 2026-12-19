@@ -5,7 +5,7 @@ package org.luwrain.core;
 
 import static org.luwrain.core.NullCheck.*;
 
-final class OpenedArea implements AreaWrapperFactory.Disabling
+final class OpenedArea implements AreaWrapperFactory.Cancelling
 {
     final Area area;
     Area wrapper = null;

@@ -14,19 +14,19 @@ public class Search implements Area
 {
     private final Area area;
     private final Core core;
-    private final AreaWrapperFactory.Disabling disabling;
+    private final AreaWrapperFactory.Cancelling cancelling;
     private int hotPointX = 0;
     private int hotPointY = 0;
     private String expression = "";//What we already have found
 
-    public Search(Area area, Core core, AreaWrapperFactory.Disabling disabling)
+    public Search(Area area, Core core, AreaWrapperFactory.Cancelling cancelling)
     {
 	requireNonNull(area, "area can't be null");
 	requireNonNull(core, "core can't be null");
-	requireNonNull(disabling, "disabling can't be null");
+	requireNonNull(cancelling, "cancelling can't be null");
 	this.area = area;
 	this.core = core;
-	this.disabling = disabling;
+	this.cancelling = cancelling;
 	hotPointX = area.getHotPointX();
 	hotPointY = area.getHotPointY();
 	if (hotPointX < 0)
@@ -167,7 +167,7 @@ public class Search implements Area
 	} else
 	    core.message("Поиск отменён", Luwrain.MessageType.NONE);
 	core.soundManager.playIcon(Sounds.CANCEL);
-disabling.disableAreaWrapper();
+cancelling.disableAreaWrapper();
 	core.onNewAreasLayout();
 	return true;
     }

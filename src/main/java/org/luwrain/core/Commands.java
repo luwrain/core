@@ -55,14 +55,33 @@ final class Commands
 	if (activeArea == null)
 	    return;
 	if (!core.apps.setAreaWrapper(activeArea, new AreaWrapperFactory() {
-				      @Override public Area createAreaWrapper(Area areaToWrap, Disabling disabling)
+				      @Override public Area createAreaWrapper(Area areaToWrap, Cancelling cancelling)
 				      {
-					  return new Search(areaToWrap, core, disabling);
+					  return new Search(areaToWrap, core, cancelling);
 				      }
 				  }))
 	    core.soundManager.playIcon(Sounds.INACCESSIBLE);
 	core.onNewAreasLayout();
 		    }),
+
+	    	    new Cmd(
+		    "ai-area-chat", luwrain->{
+				final Area activeArea = core.getActiveArea(true);
+	if (activeArea == null)
+	    return;
+	final var conf = core.configs.load(org.luwrain.settings.ai.Config.class);
+	if (conf == null)
+	    return; //FIXME: message
+	if (!core.apps.setAreaWrapper(activeArea, new AreaWrapperFactory() {
+				      @Override public Area createAreaWrapper(Area areaToWrap, Cancelling cancelling)
+				      {
+					  return new org.luwrain.ai.AreaAiChat(areaToWrap, core.luwrain, cancelling, conf);
+				      }
+				  }))
+	    core.soundManager.playIcon(Sounds.INACCESSIBLE);
+	core.onNewAreasLayout();
+		    }),
+
 
 	    new Cmd(
 		    "ok", luwrain->core.enqueueEvent(new SystemEvent(SystemEvent.Code.OK))),

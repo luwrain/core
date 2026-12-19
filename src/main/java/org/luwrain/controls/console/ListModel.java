@@ -5,7 +5,6 @@ package org.luwrain.controls.console;
 
 import java.util.*;
 
-//import org.luwrain.core.*;
 import org.luwrain.controls.*;
 
 import static java.util.Objects.*;
@@ -13,6 +12,7 @@ import static java.util.Objects.*;
 public class ListModel<E> implements ConsoleArea.Model<E>
 {
     protected final List<E> source;
+    
     public ListModel(List<E> source)
     {
 	this.source = requireNonNull(source, "source can't be null");
@@ -22,10 +22,16 @@ public class ListModel<E> implements ConsoleArea.Model<E>
     {
 	return source.size();
     }
+
     @Override public E getItem(int index)
     {
 	if (index < 0 || index >= source.size())
 	    throw new IllegalArgumentException("Illegal index: " + String.valueOf(index));
 	return source.get(index);
+    }
+
+    public List<E> getSource()
+    {
+	return source;
     }
 }
